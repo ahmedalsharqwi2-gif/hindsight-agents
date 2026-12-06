@@ -37,6 +37,8 @@ class FullHandbook:
         self.docs.update(load_distractors() if extra_docs is None else extra_docs)
 
     def get(self, query: str, agent: str):
+        if agent == "intake":  # intake only parses text; nothing to look up without lessons
+            return []
         text = "\n\n".join(f"## {k}\n{v}" for k, v in sorted(self.docs.items()))
         return [{"source": "handbook", "id": "full", "score": None, "text": text}]
 
@@ -49,9 +51,13 @@ class MekoContext:
         self.name = "meko+lessons" if lessons else "meko-retrieval"
 
     def get(self, query: str, agent: str):
+        if agent == "intake" and not self.lessons:
+            return []
         args = {"query": query, "agent_id": agent, "limit": self.k}
         if not self.lessons:
             args["force_source"] = "knowledge_base"
+        elif agent == "intake":
+            args["force_source"] = "memory"
         res = self.meko.call("context_search", **args)
         items = normalize_search(res)
         if not self.lessons:  # condition B must never see lessons, whichever bucket they landed in
