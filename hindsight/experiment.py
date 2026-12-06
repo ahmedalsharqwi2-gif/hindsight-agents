@@ -23,6 +23,11 @@ from .scenario import make_cases
 OUT = os.environ.get("HINDSIGHT_OUT", "runs")
 
 
+def eval_key(k: str):
+    role, rest = json.loads(k)
+    return (role, tuple(rest) if isinstance(rest, list) else rest)
+
+
 def summarize(rows: list[dict]) -> dict:
     n = len(rows)
     return {
@@ -63,22 +68,40 @@ def main():
     trace_path = f"{OUT}/trace-{label}.jsonl"
     tracer = Tracer(trace_path, meko)
     results: dict[str, list] = {"full-context": [], "meko-retrieval": [], "train": [], "meko+lessons": []}
+    state_path = f"{OUT}/state-{label}.json"
+    state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    results.update(state.get("results", {}))
+    deadline = time.time() + float(os.environ.get("HINDSIGHT_BUDGET_S", "100"))  # tool calls are time-limited; rerun resumes
+
+    def save():
+        json.dump({"results": results, "lessons": lessons, "per_key": {json.dumps(k): v for k, v in per_key.items()},
+                   "lessons_conv": lessons_conv}, open(state_path, "w"))
 
     def go(conds, cases, key, ctx, cond_name, hook=None):
+        done = {r["case_id"] for r in results[key]}
         for c in cases:
+            if c.id in done:
+                continue
+            if time.time() > deadline:
+                save(); print("BUDGET REACHED, rerun to resume"); raise SystemExit(0)
             r = run_case(c, llm, ctx, tracer, cond_name)
             steps = r.pop("_steps")
             results[key].append(r)
             print(f"[{cond_name}] {c.id} truth={r['truth']} final={r['final']} {'OK' if r['correct'] else 'MISS'} tok={r['total_tokens']}", flush=True)
             if hook:
                 hook(c, r, steps)
+            save()
 
     if not a.skip_baseline:
         go(None, held, "full-context", FullHandbook(), "full-context")
-    go(None, held, "meko-retrieval", MekoContext(meko, lessons=False), "meko-retrieval")
+    go(None, held, "meko-retrieval", MekoContext(meko, lessons=False, llm=llm), "meko-retrieval")
 
-    lessons: list[dict] = []
-    per_key: dict = {}
+    lessons: list[dict] = state.get("lessons", [])
+    lessons_conv = state.get("lessons_conv")
+    if not lessons_conv:
+        lc = meko.call("conversation_create", agent_id="lesson-exchange", title="lesson exchange", metadata={"purpose": "lessons"})
+        lessons_conv = (lc.get("data", lc)).get("conversation_id") or (lc.get("data", lc)).get("id")
+    per_key: dict = {tuple(json.loads(k)) if False else eval_key(k): v for k, v in state.get("per_key", {}).items()}
 
     def learn(c, r, steps):
         for role, why in classify_failure(r, c):
@@ -87,15 +110,17 @@ def main():
                 continue
             step = next(s for s in steps if s["agent"] == role)
             les, _ = write_lesson(llm, role, c, step, why)
-            stored = store_lesson(meko, role, les, c)
+            stored = store_lesson(meko, role, les, c, lessons_conv)
             if stored:
                 per_key[key] = per_key.get(key, 0) + 1
                 lessons.append(stored)
                 print(f"   + lesson ({role}): {stored['text'][:110]}", flush=True)
 
-    go(None, train, "train", MekoContext(meko, lessons=True), "train", hook=learn)
-    time.sleep(5)  # let Meko index the new memories
-    go(None, held, "meko+lessons", MekoContext(meko, lessons=True), "meko+lessons")
+    go(None, train, "train", MekoContext(meko, lessons=True, llm=llm), "train", hook=learn)
+    if not os.path.exists(f"{OUT}/indexed-{label}"):
+        time.sleep(8)  # let Meko index the new memories
+        open(f"{OUT}/indexed-{label}", "w").write("1")
+    go(None, held, "meko+lessons", MekoContext(meko, lessons=True, llm=llm), "meko+lessons")
 
     summary = {k: summarize(v) for k, v in results.items() if v}
     out = {"backend": label, "model": llm.model, "seed": a.seed, "summary": summary, "lessons": lessons,

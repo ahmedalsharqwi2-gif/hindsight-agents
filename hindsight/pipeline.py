@@ -57,7 +57,7 @@ class Tracer:
         self.meko.call("conversation_add_message", conversation_id=conv_id, agent_id=rec["agent"],
                        input=rec["prompt_digest"], output=json.dumps(rec["output"]),
                        reasoning=str(rec["output"].get("rationale", "")),
-                       plan=[f"{c['source']}:{c['id']}" for c in rec["context"]][:10],
+                       plan=[f"{c['source']}:{c['id']}" for c in rec["context"]][:4],
                        metadata={"step": rec["step"], "condition": rec["condition"]})
         u = rec["usage"]
         self.meko.call("track_token_usage", conversation_id=conv_id, name=rec["agent"], input_tokens=u["input_tokens"],
@@ -78,15 +78,20 @@ def run_case(case: Case, llm, ctx, tracer: Tracer, condition: str, feedback_hook
     steps, tot_in, tot_out, calls = [], 0, 0, 0
     for n, agent in enumerate(ROLES):
         q = context_query(agent, case.text, upstream)
-        items = ctx.get(q, agent)
+        items = ctx.get(q, agent, conv, upstream.get('intake')) if hasattr(ctx, 'pop_usage') else ctx.get(q, agent, conv)
+        extra = ctx.pop_usage() if hasattr(ctx, 'pop_usage') else None
         prompt = build_prompt(agent, case.text, upstream, items)
         out, usage = llm.generate_json(SYSTEM[agent], prompt)
         upstream[agent] = out
         rec = {"step": n, "agent": agent, "condition": condition, "query": q, "context": items, "prompt": prompt,
                "prompt_digest": prompt[:1500], "output": out, "usage": usage}
+        if extra and extra["calls"]:
+            rec["planner_usage"] = extra
         tracer.step(run_id, conv, rec)
         steps.append(rec)
         tot_in += usage["input_tokens"]; tot_out += usage["output_tokens"]; calls += 1
+        if extra:
+            tot_in += extra["input_tokens"]; tot_out += extra["output_tokens"]; calls += extra["calls"]
     final = str(upstream["approver"].get("decision", "")).strip().upper()
     res = {
         "run_id": run_id, "case_id": case.id, "condition": condition, "final": final, "truth": case.truth_label,

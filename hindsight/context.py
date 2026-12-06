@@ -14,6 +14,8 @@ def normalize_search(res) -> list[dict]:
     if not isinstance(res, dict):
         return items
     root = res.get("data", res)
+    if isinstance(root.get("results"), dict):
+        root = root["results"]
     for bucket in ("memory", "knowledge_base", "conversation"):
         b = root.get(bucket)
         if isinstance(b, dict):
@@ -21,7 +23,7 @@ def normalize_search(res) -> list[dict]:
         for r in b or []:
             if not isinstance(r, dict):
                 continue
-            text = r.get("memory") or r.get("text") or r.get("content") or r.get("chunk") or json.dumps(r)[:500]
+            text = r.get("memory") or r.get("chunk_text") or r.get("text") or r.get("content") or r.get("chunk") or json.dumps(r)[:500]
             items.append({"source": bucket, "id": r.get("id") or r.get("memory_id") or r.get("document_id") or "",
                           "score": r.get("score"), "text": text,
                           "kind": (r.get("metadata") or {}).get("kind", "") if isinstance(r.get("metadata"), dict) else ""})
@@ -36,30 +38,60 @@ class FullHandbook:
         self.docs = dict(HANDBOOK)
         self.docs.update(load_distractors() if extra_docs is None else extra_docs)
 
-    def get(self, query: str, agent: str):
+    def get(self, query: str, agent: str, conv_id=None):
         if agent == "intake":  # intake only parses text; nothing to look up without lessons
             return []
         text = "\n\n".join(f"## {k}\n{v}" for k, v in sorted(self.docs.items()))
         return [{"source": "handbook", "id": "full", "score": None, "text": text}]
 
 
+PLANNER_SYS = ("You help a purchasing policy agent look things up. Given structured purchase request fields, write 3 short, "
+               "general questions about company policy whose answers are needed to decide the approval label. Questions must be "
+               "plain natural language about policy topics (no vendor names, no numbers). Return JSON {\"questions\": [str, str, str]}.")
+INTAKE_QUERY = "lessons for extracting purchase request fields: currency, monthly price, earlier orders, outage, related party"
+
+
 class MekoContext:
-    """Retrieval through Meko context_search. lessons=False limits to the knowledge base."""
+    """Retrieval through Meko context_search. lessons=False limits to the knowledge base.
 
-    def __init__(self, meko, lessons: bool, k: int = 5):
-        self.meko, self.lessons, self.k = meko, lessons, k
+    The policy agent first plans 3 short policy questions (one small LLM call, counted in the token totals),
+    then runs them against Meko. The approver reuses what the policy step retrieved. Reason: context_search
+    applies a distance floor, so long queries stuffed with names and numbers return nothing.
+    """
+
+    def __init__(self, meko, lessons: bool, llm=None, k: int = 4):
+        self.meko, self.lessons, self.k, self.llm = meko, lessons, k, llm
         self.name = "meko+lessons" if lessons else "meko-retrieval"
+        self.usage = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "calls": 0}
+        self._cache: dict = {}
 
-    def get(self, query: str, agent: str):
-        if agent == "intake" and not self.lessons:
-            return []
-        args = {"query": query, "agent_id": agent, "limit": self.k}
-        if not self.lessons:
-            args["force_source"] = "knowledge_base"
-        elif agent == "intake":
-            args["force_source"] = "memory"
-        res = self.meko.call("context_search", **args)
-        items = normalize_search(res)
+    def pop_usage(self) -> dict:
+        u, self.usage = self.usage, {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "calls": 0}
+        return u
+
+    def _search(self, q, agent, conv_id, source=None):
+        args = {"query": q, "agent_id": agent, "limit": self.k, "conversation_id": conv_id}
+        if source:
+            args["force_source"] = source
+        items = normalize_search(self.meko.call("context_search", **args))
         if not self.lessons:  # condition B must never see lessons, whichever bucket they landed in
             items = [i for i in items if i["source"] == "knowledge_base" and not i["text"].startswith("LESSON (")]
-        return items[: self.k * 2]
+        return items
+
+    def get(self, query: str, agent: str, conv_id=None, fields: dict | None = None):
+        if agent == "intake":
+            return self._search(INTAKE_QUERY, agent, conv_id, "memory") if self.lessons else []
+        if agent == "approver" and conv_id in self._cache:
+            return self._cache[conv_id]
+        out, u = self.llm.generate_json(PLANNER_SYS, "Request fields: " + json.dumps(fields or {}))
+        for k in ("input_tokens", "output_tokens", "total_tokens"):
+            self.usage[k] += u[k]
+        self.usage["calls"] += 1
+        seen, items = set(), []
+        for q in (out.get("questions") or [])[:3]:
+            for it in self._search(q, agent, conv_id, None if self.lessons else "knowledge_base"):
+                key = it["text"][:120]
+                if key not in seen:
+                    seen.add(key); items.append(it)
+        self._cache[conv_id] = items
+        return items

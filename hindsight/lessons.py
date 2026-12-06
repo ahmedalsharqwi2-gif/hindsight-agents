@@ -31,12 +31,12 @@ def classify_failure(res: dict, case: Case) -> list[tuple[str, str]]:
     return fails
 
 
-def store_lesson(meko, role: str, lesson: dict, case: Case, promote: bool = True) -> dict | None:
+def store_lesson(meko, role: str, lesson: dict, case: Case, conv_id: str, promote: bool = True) -> dict | None:
     text = lesson.get("lesson", "").strip()
     if not text:
         return None
     meta = {"kind": "lesson", "role": role, "rule": lesson.get("rule", ""), "learned_from": case.id}
-    r = meko.call("memory_add", text=f"LESSON ({role}): {text}", agent_id=role, metadata=meta)
+    r = meko.call("memory_add", text=f"LESSON ({role}): {text}", agent_id=role, conversation_id=conv_id, metadata=meta)
     d = r.get("data", r)
     ids = []
     for x in (d.get("results") or d.get("memories") or [d]):
@@ -44,6 +44,6 @@ def store_lesson(meko, role: str, lesson: dict, case: Case, promote: bool = True
             ids.append(x.get("id") or x.get("memory_id"))
     out = {"text": text, "role": role, "rule": lesson.get("rule", ""), "memory_ids": ids, "from": case.id, "promoted": False}
     if promote and ids:
-        meko.call("memory_promote", memory_ids=ids, agent_id=role)
+        meko.call("memory_promote", memory_ids=ids, agent_id=role, conversation_id=conv_id)
         out["promoted"] = True
     return out

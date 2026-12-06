@@ -71,6 +71,8 @@ class Meko:
             self.connect()
         if self.datapack_id and "datapack_id" not in args and tool not in ("datapack_list", "datapack_create"):
             args["datapack_id"] = self.datapack_id
+        if isinstance(args.get("metadata"), (dict, list)):
+            args["metadata"] = json.dumps(args["metadata"])  # Meko takes metadata as a JSON string
         self._id += 1
         t0 = time.time()
         r = self._post({"jsonrpc": "2.0", "id": self._id, "method": "tools/call", "params": {"name": tool, "arguments": args}})
