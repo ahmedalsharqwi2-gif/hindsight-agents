@@ -73,6 +73,14 @@ def main():
     results.update(state.get("results", {}))
     deadline = time.time() + float(os.environ.get("HINDSIGHT_BUDGET_S", "100"))  # tool calls are time-limited; rerun resumes
 
+    lessons: list[dict] = state.get("lessons", [])
+    lessons_conv = state.get("lessons_conv")
+    if not lessons_conv:
+        lc = meko.call("conversation_create", agent_id="lesson-exchange", title="lesson exchange", metadata={"purpose": "lessons"})
+        lessons_conv = (lc.get("data", lc)).get("conversation_id") or (lc.get("data", lc)).get("id")
+    per_key: dict = {tuple(json.loads(k)) if False else eval_key(k): v for k, v in state.get("per_key", {}).items()}
+
+
     def save():
         json.dump({"results": results, "lessons": lessons, "per_key": {json.dumps(k): v for k, v in per_key.items()},
                    "lessons_conv": lessons_conv}, open(state_path, "w"))
@@ -95,13 +103,6 @@ def main():
     if not a.skip_baseline:
         go(None, held, "full-context", FullHandbook(), "full-context")
     go(None, held, "meko-retrieval", MekoContext(meko, lessons=False, llm=llm), "meko-retrieval")
-
-    lessons: list[dict] = state.get("lessons", [])
-    lessons_conv = state.get("lessons_conv")
-    if not lessons_conv:
-        lc = meko.call("conversation_create", agent_id="lesson-exchange", title="lesson exchange", metadata={"purpose": "lessons"})
-        lessons_conv = (lc.get("data", lc)).get("conversation_id") or (lc.get("data", lc)).get("id")
-    per_key: dict = {tuple(json.loads(k)) if False else eval_key(k): v for k, v in state.get("per_key", {}).items()}
 
     def learn(c, r, steps):
         for role, why in classify_failure(r, c):

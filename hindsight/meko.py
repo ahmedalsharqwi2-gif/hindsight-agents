@@ -39,15 +39,25 @@ class Meko:
         if self.session:
             headers["Mcp-Session-Id"] = self.session
         req = urllib.request.Request(MCP_URL, data=json.dumps(payload).encode(), headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=120) as r:
-                sid = r.headers.get("Mcp-Session-Id")
-                if sid:
-                    self.session = sid
-                raw = r.read().decode()
-                ctype = r.headers.get("Content-Type", "")
-        except urllib.error.HTTPError as e:
-            raise MekoError(f"HTTP {e.code}: {e.read()[:500]!r}")
+        for attempt in range(5):  # transient gateway errors happen; back off and retry
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    sid = r.headers.get("Mcp-Session-Id")
+                    if sid:
+                        self.session = sid
+                    raw = r.read().decode()
+                    ctype = r.headers.get("Content-Type", "")
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (502, 503, 504) and attempt < 4:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise MekoError(f"HTTP {e.code}: {e.read()[:500]!r}")
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < 4:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise
         if not want_response or not raw.strip():
             return None
         if "text/event-stream" in ctype:
