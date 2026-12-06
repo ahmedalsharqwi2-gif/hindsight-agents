@@ -74,24 +74,37 @@ class MekoContext:
         if source:
             args["force_source"] = source
         items = normalize_search(self.meko.call("context_search", **args))
-        if not self.lessons:  # condition B must never see lessons, whichever bucket they landed in
-            items = [i for i in items if i["source"] == "knowledge_base" and not i["text"].startswith("LESSON (")]
+        # lessons are never taken from this search: they come only from _lessons(), so condition B cannot see them
+        items = [i for i in items if i["source"] == "knowledge_base" and not i["text"].startswith("LESSON (")]
         return items
+
+    def _lessons(self, text, agent, conv_id, n=2):
+        """Promoted lessons live in the datapack knowledge base. context_search's distance floor hides them,
+        so read them with knowledgebase_search (keyword+vector), keeping only this role's lessons."""
+        r = self.meko.call("knowledgebase_search", query=f"LESSON ({agent}) {text}", conversation_id=conv_id)
+        out = []
+        for h in (r.get("results") or []) if isinstance(r, dict) else []:
+            mf = h.get("metadata_filters") or {}
+            if h.get("chunk_text", "").startswith("LESSON (") and mf.get("agent_id") == agent:
+                out.append({"source": "memory", "id": h.get("id"), "score": h.get("rerank_score"), "text": h["chunk_text"]})
+        return out[:n]
 
     def get(self, query: str, agent: str, conv_id=None, fields: dict | None = None):
         if agent == "intake":
-            return self._search(INTAKE_QUERY, agent, conv_id, "memory") if self.lessons else []
+            return self._lessons(INTAKE_QUERY, agent, conv_id) if self.lessons else []
         if agent == "approver" and conv_id in self._cache:
-            return self._cache[conv_id]
+            base, qs = self._cache[conv_id]
+            return base + (self._lessons(qs, agent, conv_id) if self.lessons else [])
         out, u = self.llm.generate_json(PLANNER_SYS, "Request fields: " + json.dumps(fields or {}))
         for k in ("input_tokens", "output_tokens", "total_tokens"):
             self.usage[k] += u[k]
         self.usage["calls"] += 1
         seen, items = set(), []
         for q in (out.get("questions") or [])[:3]:
-            for it in self._search(q, agent, conv_id, None if self.lessons else "knowledge_base"):
+            for it in self._search(q, agent, conv_id, "knowledge_base"):
                 key = it["text"][:120]
                 if key not in seen:
                     seen.add(key); items.append(it)
-        self._cache[conv_id] = items
-        return items
+        qs = " ".join((out.get("questions") or [])[:3])
+        self._cache[conv_id] = (items, qs)
+        return items + (self._lessons(qs, agent, conv_id) if self.lessons else [])

@@ -67,7 +67,7 @@ def main():
         c.id = "t" + c.id[4:]
     trace_path = f"{OUT}/trace-{label}.jsonl"
     tracer = Tracer(trace_path, meko)
-    results: dict[str, list] = {"full-context": [], "meko-retrieval": [], "train": [], "meko+lessons": [], "meko+pinned": [], "meko+pinned+lessons": []}
+    results: dict[str, list] = {"full-context": [], "meko-retrieval": [], "train": [], "meko+lessons": [], "meko+pinned": [], "meko+pinned+lessons": [], "meko+lessons-v2": [], "meko+pinned+lessons-v2": []}
     state_path = f"{OUT}/state-{label}.json"
     state = json.load(open(state_path)) if os.path.exists(state_path) else {}
     results.update(state.get("results", {}))
@@ -127,6 +127,10 @@ def main():
     card = build_card(llm, f"{OUT}/pinned_card.txt")
     go(None, held, "meko+pinned", PinnedMeko(meko, False, llm, card), "meko+pinned")
     go(None, held, "meko+pinned+lessons", PinnedMeko(meko, True, llm, card), "meko+pinned+lessons")
+
+    # v2: lesson retrieval fixed (earlier lesson variants never actually surfaced a lesson, see README)
+    go(None, held, "meko+lessons-v2", MekoContext(meko, lessons=True, llm=llm), "meko+lessons-v2")
+    go(None, held, "meko+pinned+lessons-v2", PinnedMeko(meko, True, llm, card), "meko+pinned+lessons-v2")
 
     summary = {k: summarize(v) for k, v in results.items() if v}
     out = {"backend": label, "model": llm.model, "seed": a.seed, "summary": summary, "lessons": lessons,

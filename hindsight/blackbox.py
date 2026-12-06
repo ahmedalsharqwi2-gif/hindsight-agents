@@ -119,7 +119,7 @@ def main():
     ap.add_argument("--inject")
     ap.add_argument("--out", default="report.html")
     ap.add_argument("--limit", type=int, default=12)
-    ap.add_argument("--condition", default="meko+lessons")
+    ap.add_argument("--condition", default="meko+pinned+lessons")
     a = ap.parse_args()
     runs = load(a.trace)
     if a.cmd == "why":
@@ -129,9 +129,14 @@ def main():
         print(json.dumps(r, indent=1))
     else:
         llm = LLM()
-        pick = [(k, v) for k, v in runs.items() if v["result"] and v["run"]["condition"] == a.condition][: a.limit]
+        allr = [(k, v) for k, v in runs.items() if v["result"] and v["run"]["condition"] == a.condition]
+        misses = [x for x in allr if not x[1]["result"]["correct"]]
+        hits = [x for x in allr if x[1]["result"]["correct"]]
+        pick = (misses + hits)[: a.limit]  # misses first: an audit report must show failures
         rows = [(k, v, counterfactual(v, llm)) for k, v in pick]
-        open(a.out, "w").write(to_html(rows, "Decision audit report"))
+        n_ok = sum(1 for _, v in allr if v["result"]["correct"])
+        title = f"Decision audit report ({a.condition}: {n_ok}/{len(allr)} correct; {len(misses)} misses shown first)"
+        open(a.out, "w").write(to_html(rows, title))
         print(f"wrote {a.out} with {len(rows)} decisions")
 
 
