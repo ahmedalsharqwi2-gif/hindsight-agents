@@ -67,7 +67,7 @@ def main():
         c.id = "t" + c.id[4:]
     trace_path = f"{OUT}/trace-{label}.jsonl"
     tracer = Tracer(trace_path, meko)
-    results: dict[str, list] = {"full-context": [], "meko-retrieval": [], "train": [], "meko+lessons": []}
+    results: dict[str, list] = {"full-context": [], "meko-retrieval": [], "train": [], "meko+lessons": [], "meko+pinned": [], "meko+pinned+lessons": []}
     state_path = f"{OUT}/state-{label}.json"
     state = json.load(open(state_path)) if os.path.exists(state_path) else {}
     results.update(state.get("results", {}))
@@ -122,6 +122,11 @@ def main():
         time.sleep(8)  # let Meko index the new memories
         open(f"{OUT}/indexed-{label}", "w").write("1")
     go(None, held, "meko+lessons", MekoContext(meko, lessons=True, llm=llm), "meko+lessons")
+
+    from .pinned import build_card, PinnedMeko
+    card = build_card(llm, f"{OUT}/pinned_card.txt")
+    go(None, held, "meko+pinned", PinnedMeko(meko, False, llm, card), "meko+pinned")
+    go(None, held, "meko+pinned+lessons", PinnedMeko(meko, True, llm, card), "meko+pinned+lessons")
 
     summary = {k: summarize(v) for k, v in results.items() if v}
     out = {"backend": label, "model": llm.model, "seed": a.seed, "summary": summary, "lessons": lessons,
