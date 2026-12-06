@@ -124,6 +124,13 @@ business days. Do not start work with a vendor before onboarding completes.
 }
 
 
+def load_distractors() -> dict:
+    """Synthetic non-purchasing policy documents (see gen_distractors.py), disclosed in the README."""
+    import glob, os
+    d = os.path.join(os.path.dirname(__file__), "..", "docs", "distractors")
+    return {os.path.basename(p): open(p).read() for p in sorted(glob.glob(os.path.join(d, "*.md")))}
+
+
 @dataclass
 class Fields:
     category: str  # software|hardware|travel_flight|office_supplies|consulting|gift_card|marketing

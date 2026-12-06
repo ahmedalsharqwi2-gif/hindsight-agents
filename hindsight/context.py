@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from .scenario import HANDBOOK
+from .scenario import HANDBOOK, load_distractors
 
 
 def normalize_search(res) -> list[dict]:
@@ -34,7 +34,7 @@ class FullHandbook:
 
     def __init__(self, extra_docs: dict | None = None):
         self.docs = dict(HANDBOOK)
-        self.docs.update(extra_docs or {})
+        self.docs.update(load_distractors() if extra_docs is None else extra_docs)
 
     def get(self, query: str, agent: str):
         text = "\n\n".join(f"## {k}\n{v}" for k, v in sorted(self.docs.items()))
