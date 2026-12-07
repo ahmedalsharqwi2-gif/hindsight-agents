@@ -29,8 +29,9 @@ Needs Python 3.10+ and nothing else (standard library only). Free accounts: Meko
 git clone <this repo> && cd hindsight-agents
 export GEMINI_API_KEYS=key1,key2   # free Gemini keys; the free tier is 500 requests per day per key
 export MEKO_API_KEY=...            # Meko Settings > API keys
-python3 -m hindsight.setup_datapack   # creates the datapack from the handbook + distractors, prints its id
-export MEKO_DATAPACK_ID=<id printed above>
+# In the Meko dashboard create an empty datapack and copy its id (Datapacks > your pack > ID)
+export MEKO_DATAPACK_ID=<datapack id>
+python3 -m hindsight.setup_datapack   # uploads the 36 handbook + distractor documents and waits for indexing
 export HINDSIGHT_OUT=runs
 python3 -m hindsight.experiment --train 24 --heldout 30   # resumable: rerun to continue after a time limit or quota stop
 python3 -m hindsight.summarize                            # writes docs/RESULTS.md
