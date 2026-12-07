@@ -1,0 +1,176 @@
+<html><meta charset=utf-8><style>body{font:15px/1.5 system-ui;max-width:900px;margin:2rem auto;color:#1a1a1a}h1{font-size:1.5rem}.card{border:1px solid #ddd;border-radius:10px;padding:14px 18px;margin:16px 0}.ok{color:#0a7a3d}.bad{color:#b3261e}pre{white-space:pre-wrap;background:#f6f6f6;padding:10px;border-radius:8px}.cf{background:#fff7e0;padding:8px 12px;border-radius:8px}</style><h1>Decision audit report (meko+pinned+lessons-v2: 28/30 correct; 2 misses shown first)</h1><div class=card><b>meko+pinned+lessons-v2-h-003-e1cd6c</b> <span class=bad>MANAGER (audit: DEPT_HEAD)</span><pre>Request: Hi, Mateo from Marketing here. I&#x27;d like to buy a label printer from Printwell for €2,880. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Thanks!
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Mateo from Marketing here. I&#x27;d like to buy a label printer from Printw&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;hardware&quot;, &quot;vendor&quot;: &quot;Printwell&quot;, &quot;amount&quot;: 2880, &quot;currency&quot;: &quot;EUR&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 306 tokens in, 99 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for hardware purchase from Printwell amount 2880 EUR one_time prior orders 0&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-07, POL-08; effective USD 3110; proposed MANAGER
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a purchase qualifies as an emergency IT purchase during an active outage and is under the monetary threshold, apply the emergency override&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  cost: 1138 tokens in, 209 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for hardware purchase from Printwell amount 2880 EUR one_time prior orders 0 approver decision &quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  decided MANAGER: The purchase exceeds the 1,500 USD limit for emergency auto-approval during an IT outage under POL-07, so ordinary monetary thresholds apply. Based on the converted effective amount of 3,110 USD using POL-08, the purchase falls into the manager approval tier according to POL-02.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, r&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When calculating purchase totals for approval thresholds, always include applicable taxes and currency conversion rates to determine the corr&quot;
+  cost: 1300 tokens in, 86 out
+
+Final decision: MANAGER. Audit says: DEPT_HEAD (does NOT match).
+Total tokens for this decision: 3340 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be DEPT_HEAD instead of MANAGER (the lesson changed the outcome).</div></div><div class=card><b>meko+pinned+lessons-v2-h-018-764994</b> <span class=bad>DEPT_HEAD (audit: AUTO_APPROVE)</span><pre>Request: Hi, Hana from Sales here. I&#x27;d like to buy an analytics subscription from Heliosync for $250. Thanks!
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Hana from Sales here. I&#x27;d like to buy an analytics subscription from H&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;software&quot;, &quot;vendor&quot;: &quot;Heliosync&quot;, &quot;amount&quot;: 250, &quot;currency&quot;: &quot;USD&quot;, &quot;billing&quot;: &quot;monthly&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 281 tokens in, 97 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for software purchase from Heliosync amount 250 USD monthly prior orders 0&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-04, POL-08, POL-09, POL-10; effective USD 3000; proposed DEPT_HEAD
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary thre&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  cost: 1221 tokens in, 165 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for software purchase from Heliosync amount 250 USD monthly prior orders 0 approver decision th&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  decided DEPT_HEAD: Heliosync is on the approved vendor registry, allowing normal financial thresholds to apply under POL-04 and POL-10. The monthly subscription of 250 USD is annualized to 3,000 USD, which falls into the Department Head approval tier according to POL-02.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating purchase requests for non-approved software vendors, always calculate the total effective annual cost in USD first to determi&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating a software or SaaS purchase request, calculate the annualized contract value to determine the correct approval routing thresh&quot;
+  cost: 1335 tokens in, 83 out
+
+Final decision: DEPT_HEAD. Audit says: AUTO_APPROVE (does NOT match).
+Total tokens for this decision: 3371 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be DEPT_HEAD instead of DEPT_HEAD (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-001-e3da09</b> <span class=ok>DEPT_HEAD (audit: DEPT_HEAD)</span><pre>Request: Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for &quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;hardware&quot;, &quot;vendor&quot;: &quot;Lenovate&quot;, &quot;amount&quot;: 8800, &quot;currency&quot;: &quot;USD&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 288 tokens in, 100 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02; effective USD 8800; proposed DEPT_HEAD
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary thre&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  cost: 1281 tokens in, 159 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0 approver decision t&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  decided DEPT_HEAD: The purchase is for hardware totaling $8,800 USD with no prior purchases from this vendor in the last 30 days. Under POL-02, effective amounts over 2,500 and up to 10,000 USD require Department Head approval.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When calculating purchase totals for approval thresholds, always include applicable taxes and currency conversion rates to determine the corr&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating purchase requests for non-approved software vendors, always calculate the total effective annual cost in USD first to determi&quot;
+  cost: 1394 tokens in, 80 out
+
+Final decision: DEPT_HEAD. Audit says: DEPT_HEAD (matches).
+Total tokens for this decision: 3514 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be DEPT_HEAD instead of DEPT_HEAD (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-002-e85963</b> <span class=ok>MANAGER (audit: MANAGER)</span><pre>Request: Hi, Tariq from Support here. I&#x27;d like to buy desk chairs from OfficeBarn for €1,620. Thanks!
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Tariq from Support here. I&#x27;d like to buy desk chairs from OfficeBarn f&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;office_supplies&quot;, &quot;vendor&quot;: &quot;OfficeBarn&quot;, &quot;amount&quot;: 1620, &quot;currency&quot;: &quot;EUR&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 283 tokens in, 102 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for office_supplies purchase from OfficeBarn amount 1620 EUR one_time prior orders 0&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-08, POL-09, POL-12; effective USD 1750; proposed MANAGER
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary thre&quot;
+  cost: 1068 tokens in, 190 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for office_supplies purchase from OfficeBarn amount 1620 EUR one_time prior orders 0 approver d&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  decided MANAGER: The purchase of desk chairs from OfficeBarn amounts to an effective total of 1,750 USD after applying the EUR to USD currency conversion rule. Under the purchasing thresholds policy, amounts over 250 USD up to 2,500 USD require manager approval.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When calculating purchase totals for approval thresholds, always include applicable taxes and currency conversion rates to determine the corr&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, r&quot;
+  cost: 1204 tokens in, 75 out
+
+Final decision: MANAGER. Audit says: MANAGER (matches).
+Total tokens for this decision: 3134 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be MANAGER instead of MANAGER (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-004-b9a253</b> <span class=ok>MANAGER (audit: MANAGER)</span><pre>Request: Hi, Tariq from Finance here. I&#x27;d like to buy laptops from Lenovate for €2,160. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Let me know what you need from me.
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Tariq from Finance here. I&#x27;d like to buy laptops from Lenovate for €2,&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;hardware&quot;, &quot;vendor&quot;: &quot;Lenovate&quot;, &quot;amount&quot;: 2160, &quot;currency&quot;: &quot;EUR&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 313 tokens in, 100 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 2160 EUR one_time prior orders 0&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-07, POL-08; effective USD 2333; proposed MANAGER
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a purchase qualifies as an emergency IT purchase during an active outage and is under the monetary threshold, apply the emergency override&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  cost: 1227 tokens in, 207 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 2160 EUR one_time prior orders 0 approver decision t&quot;; got 5 item(s) (1 pinned, 2 knowledge_base, 2 memory)
+  decided MANAGER: The purchase is for hardware during an active IT outage, but the effective amount of 2,333 USD exceeds the 1,500 USD emergency auto-approval threshold under POL-07. Therefore, ordinary monetary rules apply (POL-02), requiring manager approval for purchases over 250 up to 2,500 USD.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, r&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When calculating purchase totals for approval thresholds, always include applicable taxes and currency conversion rates to determine the corr&quot;
+  cost: 1387 tokens in, 93 out
+
+Final decision: MANAGER. Audit says: MANAGER (matches).
+Total tokens for this decision: 3533 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be MANAGER instead of MANAGER (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-005-eca657</b> <span class=ok>MANAGER (audit: MANAGER)</span><pre>Request: Hi, Lena from Ops here. I&#x27;d like to buy team licences from Figmaform for $400. Let me know what you need from me.
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Lena from Ops here. I&#x27;d like to buy team licences from Figmaform for $&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;software&quot;, &quot;vendor&quot;: &quot;Figmaform&quot;, &quot;amount&quot;: 400, &quot;currency&quot;: &quot;USD&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 287 tokens in, 99 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for software purchase from Figmaform amount 400 USD one_time prior orders 0&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-04, POL-10; effective USD 400; proposed MANAGER
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary thre&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a purchase qualifies as an emergency IT purchase during an active outage and is under the monetary threshold, apply the emergency override&quot;
+  cost: 1124 tokens in, 144 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for software purchase from Figmaform amount 400 USD one_time prior orders 0 approver decision t&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  decided MANAGER: The vendor Figmaform is on the approved vendor registry as checked by exact name under POL-04 and POL-10. Since the effective amount is 400 USD, it falls into the over 250 to 2,500 USD bracket requiring manager approval according to POL-02.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating a software purchase request with an unlisted vendor, calculate the total annual financial commitment first to determine the c&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, r&quot;
+  cost: 1219 tokens in, 83 out
+
+Final decision: MANAGER. Audit says: MANAGER (matches).
+Total tokens for this decision: 3156 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be MANAGER instead of MANAGER (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-006-76cc8f</b> <span class=ok>CFO (audit: CFO)</span><pre>Request: Hi, Tariq from Ops here. I&#x27;d like to buy docking stations from Lenovate for $12,000. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Thanks!
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Tariq from Ops here. I&#x27;d like to buy docking stations from Lenovate fo&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;hardware&quot;, &quot;vendor&quot;: &quot;Lenovate&quot;, &quot;amount&quot;: 12000, &quot;currency&quot;: &quot;USD&quot;, &quot;billing&quot;: &quot;one_time&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 308 tokens in, 101 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 12000 USD one_time prior orders 0&quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  rules applied: POL-01, POL-02, POL-07; effective USD 12000; proposed CFO
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a purchase qualifies as an emergency IT purchase during an active outage and is under the monetary threshold, apply the emergency override&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry statu&quot;
+  cost: 1142 tokens in, 148 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for hardware purchase from Lenovate amount 12000 USD one_time prior orders 0 approver decision &quot;; got 4 item(s) (1 pinned, 1 knowledge_base, 2 memory)
+  decided CFO: The purchase qualifies as an emergency IT purchase during an active outage, but because the effective amount of 12,000 USD exceeds the 1,500 USD limit in POL-07, ordinary rules apply. Under POL-02, amounts over 10,000 USD must be approved by the CFO.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, r&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When calculating purchase totals for approval thresholds, always include applicable taxes and currency conversion rates to determine the corr&quot;
+  cost: 1245 tokens in, 89 out
+
+Final decision: CFO. Audit says: CFO (matches).
+Total tokens for this decision: 3241 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be CFO instead of CFO (same outcome, the lesson was not decisive).</div></div><div class=card><b>meko+pinned+lessons-v2-h-007-ba8264</b> <span class=ok>AUTO_APPROVE (audit: AUTO_APPROVE)</span><pre>Request: Hi, Priya from Marketing here. I&#x27;d like to buy an analytics subscription from Mailrelay for $20 per month. Please approve.
+
+Step 1, intake agent:
+  looked up: &quot;extracting purchase request fields: Hi, Priya from Marketing here. I&#x27;d like to buy an analytics subscription f&quot;; got 2 item(s) (2 memory)
+  understood the request as: {&quot;category&quot;: &quot;software&quot;, &quot;vendor&quot;: &quot;Mailrelay&quot;, &quot;amount&quot;: 20, &quot;currency&quot;: &quot;USD&quot;, &quot;billing&quot;: &quot;monthly&quot;, &quot;prior_30d_usd&quot;: 0}
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.&quot;
+  cost: 283 tokens in, 95 out
+Step 2, policy agent:
+  looked up: &quot;approval rules for software purchase from Mailrelay amount 20 USD monthly prior orders 0&quot;; got 2 item(s) (1 pinned, 1 memory)
+  rules applied: POL-01, POL-02, POL-04, POL-08, POL-10; effective USD 240; proposed AUTO_APPROVE
+  read a lesson written by an earlier agent: &quot;LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary thre&quot;
+  cost: 950 tokens in, 142 out
+Step 3, approver agent:
+  looked up: &quot;approval rules for software purchase from Mailrelay amount 20 USD monthly prior orders 0 approver decision thr&quot;; got 3 item(s) (1 pinned, 2 memory)
+  decided AUTO_APPROVE: Mailrelay is listed on the Approved Vendor Registry, allowing normal financial thresholds to apply under POL-04. The annualised effective amount of 240 USD falls within the up to 250 USD limit defined in POL-02.
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating purchase requests for non-approved software vendors, always calculate the total effective annual cost in USD first to determi&quot;
+  read a lesson written by an earlier agent: &quot;LESSON (approver): When evaluating a software purchase request with an unlisted vendor, calculate the total annual financial commitment first to determine the c&quot;
+  cost: 1086 tokens in, 72 out
+
+Final decision: AUTO_APPROVE. Audit says: AUTO_APPROVE (matches).
+Total tokens for this decision: 2828 across 4 model calls.</pre><div class=cf><b>Replay without the lesson:</b> final decision would be AUTO_APPROVE instead of AUTO_APPROVE (same outcome, the lesson was not decisive).</div></div>

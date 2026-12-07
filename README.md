@@ -15,6 +15,7 @@ What we found, including what did not work:
 * Full handbook in every prompt is accurate but costs about 24k tokens per decision.
 * Meko retrieval alone is about 14x cheaper but accuracy collapses (40%): retrieved chunks often miss the needed rule.
 * Adding a **pinned rule card** (distilled once by the LLM from the documents; one-off cost not counted per decision) restores accuracy at about 3.2k tokens.
+* **Lessons did not help in our measurement.** With lesson retrieval working (v2): Meko plus lessons 11/30 vs 12/30 without lessons; pinned card plus lessons 28/30, the same as pinned card alone. The generic lessons our agents wrote did not fix retrieval misses. The lesson exchange works mechanically (written, promoted, read by other agents, visible in the trace and replay), but we have no evidence it improves accuracy at this size.
 * Our first lesson runs never surfaced a lesson: promoted lessons sit in the knowledge base and `context_search` hides them behind its distance floor. We found this by inspecting our own trace, fixed it (`knowledgebase_search`), and re-ran as the "v2" variants. Those earlier lesson numbers must not be read as a lesson effect.
 
 ## Honest disclosures

@@ -10,4 +10,5 @@ Same 30 held-out cases per variant (`train` is the 24-case training pass). Real 
 | meko+lessons | 30 | 16 | 53.3% | 1717 |
 | meko+pinned | 30 | 28 | 93.3% | 3213 |
 | meko+pinned+lessons | 30 | 29 | 96.7% | 3258 |
-| meko+lessons-v2 | 7 | 1 | 14.3% | 1907 |
+| meko+lessons-v2 | 30 | 11 | 36.7% | 1941 |
+| meko+pinned+lessons-v2 | 30 | 28 | 93.3% | 3397 |
