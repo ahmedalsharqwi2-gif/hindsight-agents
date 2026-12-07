@@ -67,6 +67,10 @@ def explain(run: dict) -> str:
 
 def replay(run: dict, llm, from_step: int, without_lessons=False, inject: str | None = None) -> dict:
     """Re-run the agents from `from_step` using the recorded earlier outputs and recorded context."""
+    if not isinstance(from_step, int) or not 0 <= from_step < len(ROLES):
+        raise ValueError(f"--from must be 0 (intake), 1 (policy) or 2 (approver), got {from_step!r}")
+    if len(run.get("steps", [])) < len(ROLES) or not run.get("run") or not run.get("result"):
+        raise ValueError("this run is incomplete in the trace and cannot be replayed")
     upstream: dict = {}
     for s in run["steps"]:
         if s["step"] < from_step:
@@ -101,15 +105,15 @@ def _steps_html(run: dict) -> str:
         if s["agent"] == "intake":
             what = "Understood the request as " + html.escape(json.dumps({k: o.get(k) for k in ("category", "vendor", "amount", "currency", "billing")}))
         elif s["agent"] == "policy":
-            what = f"Applied {html.escape(', '.join(o.get('applicable_rules', [])) or 'no rules')}; effective USD {o.get('effective_usd')}; proposed <b>{html.escape(str(o.get('proposed_label')))}</b>"
+            what = f"Applied {html.escape(', '.join(o.get('applicable_rules', [])) or 'no rules')}; effective USD {html.escape(str(o.get('effective_usd')))}; proposed <b>{html.escape(str(o.get('proposed_label')))}</b>"
         else:
             what = f"Decided <b>{html.escape(str(o.get('decision')))}</b>: {html.escape(str(o.get('rationale')))}"
-        lessons = "".join(f"<div class=lesson>Read lesson from an earlier agent: {html.escape(l['text'][:170])}</div>" for l in lesson_items(s))
+        lessons = "".join(f"<div class=lesson>Read lesson from an earlier agent: {html.escape(str(l['text'])[:170])}</div>" for l in lesson_items(s))
         n = len(s["context"])
         passages = "".join(f"<div class=psg><b>{html.escape(str(c.get('source')))}</b> id={html.escape(str(c.get('id')))} score={html.escape(str(c.get('score')))}<br>{html.escape(str(c.get('text','')))}</div>" for c in s["context"])
         details = f"<details><summary>Show the {n} retrieved passage{'s' if n != 1 else ''} (full text)</summary>{passages}</details>" if n else ""
-        out.append(f"<div class=step><div class=who>Step {s['step']+1} &middot; {s['agent']} agent <span class=tok>{s['usage']['input_tokens']} in / {s['usage']['output_tokens']} out tokens</span></div>"
-                   f"<div class=q>Looked up: {html.escape(s['query'][:110])} ({n} item{'s' if n != 1 else ''})</div><div>{what}</div>{lessons}{details}</div>")
+        out.append(f"<div class=step><div class=who>Step {html.escape(str(s['step']+1))} &middot; {html.escape(str(s['agent']))} agent <span class=tok>{html.escape(str(s['usage']['input_tokens']))} in / {html.escape(str(s['usage']['output_tokens']))} out tokens</span></div>"
+                   f"<div class=q>Looked up: {html.escape(str(s['query'])[:110])} ({n} item{'s' if n != 1 else ''})</div><div>{what}</div>{lessons}{details}</div>")
     return "".join(out)
 
 
@@ -127,14 +131,14 @@ def to_html(runs: list[tuple[str, dict, dict | None]], title: str) -> str:
     for rid, run, cf in runs:
         res = run["result"]
         cls = "ok" if res["correct"] else "bad"
-        verdict = f"{res['final']} &middot; audit says {res['truth']} &middot; {'match' if res['correct'] else 'MISMATCH'}"
+        verdict = f"{html.escape(str(res['final']))} &middot; audit says {html.escape(str(res['truth']))} &middot; {'match' if res['correct'] else 'MISMATCH'}"
         out.append(f"<div class=card><div class=head><span class=id>{html.escape(rid)}</span><span class='pill {cls}'>{verdict}</span></div>")
-        out.append(f"<div class=req>{html.escape(run['run']['text'])}</div>{_steps_html(run)}")
+        out.append(f"<div class=req>{html.escape(str(run['run']['text']))}</div>{_steps_html(run)}")
         if cf:
             changed = cf["old_final"] != cf["new_final"]
-            out.append(f"<div class=cf><b>Live replay without the lessons (one new model call, not part of the recorded trace):</b> {cf['new_final']} instead of {cf['old_final']} "
+            out.append(f"<div class=cf><b>Live replay without the lessons (new model calls, not part of the recorded trace):</b> {html.escape(str(cf['new_final']))} instead of {html.escape(str(cf['old_final']))} "
                        f"({'different answer in this one sample' if changed else 'same answer'}). One sample of a stochastic model does not prove the lessons caused the original answer.</div>")
-        out.append(f"<div class=foot>Total {res['total_tokens']} tokens across {res['llm_calls']} model calls.</div></div>")
+        out.append(f"<div class=foot>Total {html.escape(str(res['total_tokens']))} tokens across {html.escape(str(res['llm_calls']))} model calls.</div></div>")
     return "".join(out)
 
 

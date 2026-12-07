@@ -1,5 +1,7 @@
 # Hindsight Agents (ContextCon entry, theme: Show Your Work)
 
+Positioned as auditability first: the main contribution is a recorded, inspectable decision trace. Token savings are a secondary, measured result with the caveats below.
+
 Three small AI agents (intake, policy, approver) decide how a synthetic purchase request must be approved. Every step is recorded
 in a local decision trace, so a non-technical reader can follow a decision and a run can be re-executed from a recorded step.
 Policy documents and lessons live in **Meko**. This is an experiment on synthetic data, not a deployed product.

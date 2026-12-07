@@ -6,7 +6,6 @@ Resumable: rerun to continue after a quota stop.
 """
 import json, os, time
 from .llm import LLM
-from .meko import Meko
 from .pipeline import Tracer, run_case
 from .scenario import make_cases
 from .experiment import summarize
@@ -35,8 +34,12 @@ def main():
     for c in held:
         c.id = "h" + c.id[4:]
     llm = LLM()
-    meko = Meko(); meko.connect()
-    tracer = Tracer(f"{OUT}/trace-MEKO.jsonl", meko, mirror=os.environ.get("MIRROR", "1") == "1")
+    from .meko import Meko
+    mirror = os.environ.get("MIRROR", "1") == "1"
+    meko = None
+    if mirror:  # with MIRROR=0 the ablation is fully offline except for the Gemini calls: no Meko connection at all
+        meko = Meko(); meko.connect()
+    tracer = Tracer(f"{OUT}/trace-MEKO.jsonl", meko, mirror=mirror)
     deadline = time.time() + float(os.environ.get("HINDSIGHT_BUDGET_S", "100"))
     done = {r["case_id"] for r in rows}
     for c in held:
