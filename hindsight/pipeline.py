@@ -54,11 +54,11 @@ class Tracer:
         self._w({"type": "step", "run_id": run_id, **rec})
         if not (self.mirror and conv_id):
             return
-        self.meko.call("conversation_add_message", conversation_id=conv_id, agent_id=rec["agent"],
+        self.meko.call("conversation_add_message", conversation_id=conv_id, agent_id="pipeline",
                        input=rec["prompt_digest"], output=json.dumps(rec["output"]),
                        reasoning=str(rec["output"].get("rationale", "")),
                        plan=[f"{c['source']}:{c['id']}" for c in rec["context"]][:4],
-                       metadata={"step": rec["step"], "condition": rec["condition"]})
+                       metadata={"step": rec["step"], "role": rec["agent"], "condition": rec["condition"]})
         u = rec["usage"]
         self.meko.call("track_token_usage", conversation_id=conv_id, name=rec["agent"], input_tokens=u["input_tokens"],
                        output_tokens=u["output_tokens"], total_tokens=u["total_tokens"], model=u["model"])

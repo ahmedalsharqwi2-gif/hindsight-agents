@@ -95,6 +95,8 @@ class Meko:
             out = json.loads(text)
         except json.JSONDecodeError:
             out = {"text": text}
+        if isinstance(out, dict) and out.get("error"):  # e.g. agent_id_mismatch comes back as a normal result
+            raise MekoError(f"{tool}: {out.get('error')}: {out.get('detail', '')}")
         if res.get("isError"):
             raise MekoError(f"{tool} isError: {text[:500]}")
         self.calls.append({"tool": tool, "seconds": round(dt, 3)})

@@ -18,6 +18,10 @@ What we found, including what did not work:
 * **Lessons did not help in our measurement.** With lesson retrieval working (v2): Meko plus lessons 11/30 vs 12/30 without lessons; pinned card plus lessons 28/30, the same as pinned card alone. The generic lessons our agents wrote did not fix retrieval misses. The lesson exchange works mechanically (written, promoted, read by other agents, visible in the trace and replay), but we have no evidence it improves accuracy at this size.
 * Our first lesson runs never surfaced a lesson: promoted lessons sit in the knowledge base and `context_search` hides them behind its distance floor. We found this by inspecting our own trace, fixed it (`knowledgebase_search`), and re-ran as the "v2" variants. Those earlier lesson numbers must not be read as a lesson effect.
 
+## Meko usage and a note on traces
+Knowledge base (36 docs), `context_search` and `knowledgebase_search`, memory plus promotion (16 lessons), conversations with per-step messages and token usage, and the local JSONL decision trace that the black box reads.
+Honest note: our first runs sent step messages under the wrong `agent_id`, Meko returned an error object, and our client did not treat it as an error, so the Meko Conversations view was empty. We fixed the client (errors now raise) and re-sent the recorded steps for two conditions (full-context and pinned+lessons-v2, 60 runs) with `hindsight/backfill_meko.py`. The other conditions are in the local trace only. The measured numbers do not depend on this.
+
 ## Honest disclosures
 * **AI use**: this project was built with AI assistance (code, documents and the lessons are LLM-generated). The decisions are made by Gemini through a free API key. Ground truth is a deterministic rule engine in `scenario.py`.
 * **Synthetic data**: the handbook, the 20 distractor policy docs (`docs/distractors/`), and all purchase requests are synthetic. Nothing here is real company data.
