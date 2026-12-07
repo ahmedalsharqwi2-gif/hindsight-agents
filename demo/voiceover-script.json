@@ -1,30 +1,30 @@
 [
  [
   "title",
-  "Agents make decisions nobody can explain. They repeat each other's mistakes. And they burn tokens re-reading everything. Hindsight Agents is a small, honest attempt at all three, built on Meko."
+  "Agents make decisions nobody can explain, repeat each other's mistakes, and burn tokens re-reading everything. Hindsight Agents is a small, honest experiment on all three, built on Meko."
  ],
  [
   "system",
-  "Three agents review a purchase request. Intake reads it. Policy finds the rules. Approver decides. The policy handbook, thirty-six synthetic documents, lives in a Meko datapack. Every step is recorded, and a rule engine we wrote ourselves gives the right answer for each case."
+  "Three agents review a synthetic purchase request. Intake reads it. Policy finds the rules. Approver decides. The policy handbook, thirty-six synthetic documents, lives in a Meko datapack. A rule engine we wrote gives the right answer for each case. Every step is recorded in a local decision trace."
  ],
  [
   "dash",
-  "Here is the datapack in Meko. About one hundred forty-eight thousand tokens of knowledge base, and sixteen memories, all promoted. These are the lessons the agents wrote for each other. Each decision is also stored as a Meko conversation, with per-step messages and token usage."
+  "Here is the datapack in Meko: about one hundred forty-eight thousand tokens of knowledge base, and sixteen memories, all promoted. These are the lessons the agents wrote for each other. Some of the runs are also mirrored into Meko conversations, but the full record is the local trace."
  ],
  [
   "report_top",
-  "This is the black box. For every decision, you can see what each agent looked up, which rules it applied, what it decided, and what it cost in tokens. Misses are shown first. A non-technical reader can follow it."
+  "This is the audit report, built only from the recorded trace, with no model call. For every decision you see what each agent looked up, which rules it applied, what it decided, and what it cost in tokens. Misses are shown first."
  ],
  [
   "report_mid",
-  "And you can replay. In this case, the agent read a generic emergency lesson written by another agent, and answered Manager. The replay without the lessons gives Department Head, which is correct. So a lesson made the answer worse, and the black box found it. We did not hide that."
+  "Open any step and you see the exact passages that agent was given, with their source and score. So a reader can check a decision against the rules without trusting the agent's own explanation. A replay command can re-run a step with a new model call, as a local counterfactual."
  ],
  [
   "results",
-  "Now the tokens. Giving the agents the whole handbook scored twenty-nine out of thirty, at about twenty-four thousand tokens per decision. Meko retrieval alone was cheap, but only twelve out of thirty. Adding a small pinned rule card, distilled once from the documents, got twenty-eight out of thirty at about three thousand two hundred tokens. About seven times fewer tokens, for one case fewer. Thirty cases and one seed, so treat it as a signal, not a proof."
+  "Now the tokens. The whole handbook in the prompts scored twenty-nine out of thirty at about twenty-four thousand tokens per decision. Meko retrieval alone was cheap, but only twelve out of thirty. A small rule card, distilled once from the documents, scored twenty-eight out of thirty. With Meko retrieval it cost about three thousand two hundred tokens. Without Meko retrieval it cost about two thousand five hundred. So in this experiment Meko retrieval added no accuracy on top of the card. Thirty cases, one seed, one case fewer correct than the full handbook. A signal, not a proof."
  ],
  [
   "honest",
-  "Lessons did not improve accuracy once we fixed a retrieval bug that had hidden them. We found that bug by reading our own trace. The project was built with AI help. The data is synthetic. Everything ran on free tools, and every number is measured. Thanks for watching."
+  "Lessons did not improve accuracy once we fixed a retrieval bug that had hidden them. We found that bug by reading our own trace. The project was built with AI help, the data is synthetic, everything ran on free tools, and every number is measured. The voiceover is a synthetic voice. Thanks for watching."
  ]
 ]
