@@ -91,21 +91,45 @@ def counterfactual(run: dict, llm: LLM) -> dict | None:
     return replay(run, llm, first, without_lessons=True)
 
 
+def _steps_html(run: dict) -> str:
+    out = []
+    for s in run["steps"]:
+        o = s["output"]
+        if s["agent"] == "intake":
+            what = "Understood the request as " + html.escape(json.dumps({k: o.get(k) for k in ("category", "vendor", "amount", "currency", "billing")}))
+        elif s["agent"] == "policy":
+            what = f"Applied {html.escape(', '.join(o.get('applicable_rules', [])) or 'no rules')}; effective USD {o.get('effective_usd')}; proposed <b>{html.escape(str(o.get('proposed_label')))}</b>"
+        else:
+            what = f"Decided <b>{html.escape(str(o.get('decision')))}</b>: {html.escape(str(o.get('rationale')))}"
+        lessons = "".join(f"<div class=lesson>Read lesson from an earlier agent: {html.escape(l['text'][:170])}</div>" for l in lesson_items(s))
+        n = len(s["context"])
+        out.append(f"<div class=step><div class=who>Step {s['step']+1} &middot; {s['agent']} agent <span class=tok>{s['usage']['input_tokens']} in / {s['usage']['output_tokens']} out tokens</span></div>"
+                   f"<div class=q>Looked up: {html.escape(s['query'][:110])} ({n} item{'s' if n != 1 else ''})</div><div>{what}</div>{lessons}</div>")
+    return "".join(out)
+
+
 def to_html(runs: list[tuple[str, dict, dict | None]], title: str) -> str:
-    css = ("body{font:15px/1.5 system-ui;max-width:900px;margin:2rem auto;color:#1a1a1a}h1{font-size:1.5rem}"
-           ".card{border:1px solid #ddd;border-radius:10px;padding:14px 18px;margin:16px 0}.ok{color:#0a7a3d}.bad{color:#b3261e}"
-           "pre{white-space:pre-wrap;background:#f6f6f6;padding:10px;border-radius:8px}.cf{background:#fff7e0;padding:8px 12px;border-radius:8px}")
-    out = [f"<html><meta charset=utf-8><style>{css}</style><h1>{html.escape(title)}</h1>"]
+    css = ("body{font:15px/1.55 -apple-system,Segoe UI,system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 16px;color:#1b1f24;background:#fafbfc}"
+           "h1{font-size:1.5rem;margin-bottom:4px}.sub{color:#57606a;margin-bottom:20px}"
+           ".card{background:#fff;border:1px solid #d8dee4;border-radius:12px;padding:16px 20px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}"
+           ".head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.id{font-family:ui-monospace,monospace;font-size:12px;color:#57606a}"
+           ".pill{padding:3px 12px;border-radius:999px;font-weight:600;font-size:13px}.ok{background:#dafbe1;color:#116329}.bad{background:#ffebe9;color:#a40e26}"
+           ".req{background:#f6f8fa;border-radius:8px;padding:10px 12px;margin:10px 0;font-style:italic}"
+           ".step{border-left:3px solid #8250df;padding:4px 0 4px 12px;margin:10px 0}.who{font-weight:600}.tok{float:right;font-weight:400;font-size:12px;color:#57606a}"
+           ".q{color:#57606a;font-size:13px}.lesson{background:#fff8c5;border-radius:6px;padding:4px 8px;margin-top:4px;font-size:13px}"
+           ".cf{background:#ddf4ff;border-radius:8px;padding:8px 12px;margin-top:10px}.foot{color:#57606a;font-size:13px;margin-top:8px}")
+    out = [f"<html><meta charset=utf-8><title>{html.escape(title)}</title><style>{css}</style><h1>Decision audit report</h1><div class=sub>{html.escape(title)}. Every figure comes from the recorded trace.</div>"]
     for rid, run, cf in runs:
         res = run["result"]
         cls = "ok" if res["correct"] else "bad"
-        out.append(f"<div class=card><b>{html.escape(rid)}</b> <span class={cls}>{res['final']} (audit: {res['truth']})</span>")
-        out.append(f"<pre>{html.escape(explain(run))}</pre>")
+        verdict = f"{res['final']} &middot; audit says {res['truth']} &middot; {'match' if res['correct'] else 'MISMATCH'}"
+        out.append(f"<div class=card><div class=head><span class=id>{html.escape(rid)}</span><span class='pill {cls}'>{verdict}</span></div>")
+        out.append(f"<div class=req>{html.escape(run['run']['text'])}</div>{_steps_html(run)}")
         if cf:
             changed = cf["old_final"] != cf["new_final"]
-            out.append(f"<div class=cf><b>Replay without the lesson:</b> final decision would be {cf['new_final']} instead of "
-                       f"{cf['old_final']} ({'the lesson changed the outcome' if changed else 'same outcome, the lesson was not decisive'}).</div>")
-        out.append("</div>")
+            out.append(f"<div class=cf><b>Replay without the lessons:</b> the decision would be {cf['new_final']} instead of {cf['old_final']} "
+                       f"({'the lessons changed the outcome' if changed else 'same outcome, the lessons were not decisive'}).</div>")
+        out.append(f"<div class=foot>Total {res['total_tokens']} tokens across {res['llm_calls']} model calls.</div></div>")
     return "".join(out)
 
 
