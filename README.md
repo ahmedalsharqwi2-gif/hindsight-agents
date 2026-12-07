@@ -24,11 +24,18 @@ What we found, including what did not work:
 * Free tools only (Meko Free plan, Gemini free tier, GitHub).
 
 ## Run it
+Needs Python 3.10+ and nothing else (standard library only). Free accounts: Meko (https://cloud.mekodata.ai) and Google AI Studio.
 ```
-export MEKO_API_KEY=...            # your own Meko key
-python -m hindsight.setup_datapack # creates the datapack from the handbook and distractors
-export MEKO_DATAPACK_ID=...
-python -m hindsight.experiment --train 24 --heldout 30
-python -m hindsight.summarize
-python -m hindsight.blackbox report --trace runs/trace-MEKO.jsonl --out runs/report.html
+git clone <this repo> && cd hindsight-agents
+export GEMINI_API_KEYS=key1,key2   # free Gemini keys; the free tier is 500 requests per day per key
+export MEKO_API_KEY=...            # Meko Settings > API keys
+python3 -m hindsight.setup_datapack   # creates the datapack from the handbook + distractors, prints its id
+export MEKO_DATAPACK_ID=<id printed above>
+export HINDSIGHT_OUT=runs
+python3 -m hindsight.experiment --train 24 --heldout 30   # resumable: rerun to continue after a time limit or quota stop
+python3 -m hindsight.summarize                            # writes docs/RESULTS.md
+python3 -m hindsight.blackbox report --trace runs/trace-MEKO.jsonl --out runs/report.html --condition meko+pinned+lessons-v2
+python3 -m hindsight.blackbox why <run_id> --trace runs/trace-MEKO.jsonl
 ```
+`HINDSIGHT_BUDGET_S` limits how long each experiment call runs. The full run is about 1,000 Gemini calls, so on the free tier it takes more than one day with a single key.
+Our own run's trace and report are in `docs/results/`, so you can read the audit report without running anything.
