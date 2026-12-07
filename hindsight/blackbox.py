@@ -2,7 +2,11 @@
 
   python -m hindsight.blackbox why  <run_id> --trace runs/trace-MEKO.jsonl
   python -m hindsight.blackbox replay <run_id> --from 1 --without-lessons --trace ...
-  python -m hindsight.blackbox report --trace ... --out report.html [--limit 12]
+  python -m hindsight.blackbox report --trace ... --out report.html [--limit 12] [--live-replay]
+
+`why` and `report` are OFFLINE: they read only the recorded trace, need no API key, and make no model call.
+`replay` and `report --live-replay` are LIVE: they call the model again from recorded state (a local counterfactual
+re-execution, not a Meko resume) and cost new tokens. A single replay is one sample of a stochastic model, not proof of cause.
 """
 from __future__ import annotations
 
@@ -12,7 +16,6 @@ import json
 import uuid
 
 from .agents import SYSTEM, build_prompt
-from .llm import LLM
 
 ROLES = ["intake", "policy", "approver"]
 
@@ -62,7 +65,7 @@ def explain(run: dict) -> str:
     return "\n".join(lines)
 
 
-def replay(run: dict, llm: LLM, from_step: int, without_lessons=False, inject: str | None = None) -> dict:
+def replay(run: dict, llm, from_step: int, without_lessons=False, inject: str | None = None) -> dict:
     """Re-run the agents from `from_step` using the recorded earlier outputs and recorded context."""
     upstream: dict = {}
     for s in run["steps"]:
@@ -84,7 +87,7 @@ def replay(run: dict, llm: LLM, from_step: int, without_lessons=False, inject: s
             "old_final": run["result"]["final"], "new_final": str(upstream["approver"].get("decision", "")).upper()}
 
 
-def counterfactual(run: dict, llm: LLM) -> dict | None:
+def counterfactual(run: dict, llm) -> dict | None:
     first = next((s["step"] for s in run["steps"] if lesson_items(s)), None)
     if first is None:
         return None
@@ -103,8 +106,10 @@ def _steps_html(run: dict) -> str:
             what = f"Decided <b>{html.escape(str(o.get('decision')))}</b>: {html.escape(str(o.get('rationale')))}"
         lessons = "".join(f"<div class=lesson>Read lesson from an earlier agent: {html.escape(l['text'][:170])}</div>" for l in lesson_items(s))
         n = len(s["context"])
+        passages = "".join(f"<div class=psg><b>{html.escape(str(c.get('source')))}</b> id={html.escape(str(c.get('id')))} score={html.escape(str(c.get('score')))}<br>{html.escape(str(c.get('text','')))}</div>" for c in s["context"])
+        details = f"<details><summary>Show the {n} retrieved passage{'s' if n != 1 else ''} (full text)</summary>{passages}</details>" if n else ""
         out.append(f"<div class=step><div class=who>Step {s['step']+1} &middot; {s['agent']} agent <span class=tok>{s['usage']['input_tokens']} in / {s['usage']['output_tokens']} out tokens</span></div>"
-                   f"<div class=q>Looked up: {html.escape(s['query'][:110])} ({n} item{'s' if n != 1 else ''})</div><div>{what}</div>{lessons}</div>")
+                   f"<div class=q>Looked up: {html.escape(s['query'][:110])} ({n} item{'s' if n != 1 else ''})</div><div>{what}</div>{lessons}{details}</div>")
     return "".join(out)
 
 
@@ -117,8 +122,8 @@ def to_html(runs: list[tuple[str, dict, dict | None]], title: str) -> str:
            ".req{background:#f6f8fa;border-radius:8px;padding:10px 12px;margin:10px 0;font-style:italic}"
            ".step{border-left:3px solid #8250df;padding:4px 0 4px 12px;margin:10px 0}.who{font-weight:600}.tok{float:right;font-weight:400;font-size:12px;color:#57606a}"
            ".q{color:#57606a;font-size:13px}.lesson{background:#fff8c5;border-radius:6px;padding:4px 8px;margin-top:4px;font-size:13px}"
-           ".cf{background:#ddf4ff;border-radius:8px;padding:8px 12px;margin-top:10px}.foot{color:#57606a;font-size:13px;margin-top:8px}")
-    out = [f"<html><meta charset=utf-8><title>{html.escape(title)}</title><style>{css}</style><h1>Decision audit report</h1><div class=sub>{html.escape(title)}. Every figure comes from the recorded trace.</div>"]
+           ".psg{background:#f6f8fa;border-radius:6px;padding:6px 8px;margin:4px 0;font-size:12px;white-space:pre-wrap}.cf{background:#ddf4ff;border-radius:8px;padding:8px 12px;margin-top:10px}.foot{color:#57606a;font-size:13px;margin-top:8px}")
+    out = [f"<html><meta charset=utf-8><title>{html.escape(title)}</title><style>{css}</style><h1>Decision audit report</h1><div class=sub>{html.escape(title)}. Built only from the recorded trace, no model call.</div>"]
     for rid, run, cf in runs:
         res = run["result"]
         cls = "ok" if res["correct"] else "bad"
@@ -127,8 +132,8 @@ def to_html(runs: list[tuple[str, dict, dict | None]], title: str) -> str:
         out.append(f"<div class=req>{html.escape(run['run']['text'])}</div>{_steps_html(run)}")
         if cf:
             changed = cf["old_final"] != cf["new_final"]
-            out.append(f"<div class=cf><b>Replay without the lessons:</b> the decision would be {cf['new_final']} instead of {cf['old_final']} "
-                       f"({'the lessons changed the outcome' if changed else 'same outcome, the lessons were not decisive'}).</div>")
+            out.append(f"<div class=cf><b>Live replay without the lessons (one new model call, not part of the recorded trace):</b> {cf['new_final']} instead of {cf['old_final']} "
+                       f"({'different answer in this one sample' if changed else 'same answer'}). One sample of a stochastic model does not prove the lessons caused the original answer.</div>")
         out.append(f"<div class=foot>Total {res['total_tokens']} tokens across {res['llm_calls']} model calls.</div></div>")
     return "".join(out)
 
@@ -144,20 +149,25 @@ def main():
     ap.add_argument("--out", default="report.html")
     ap.add_argument("--limit", type=int, default=12)
     ap.add_argument("--condition", default="meko+pinned+lessons")
+    ap.add_argument("--live-replay", action="store_true", help="also call the model for a without-lessons replay (needs GEMINI_API_KEYS)")
     a = ap.parse_args()
     runs = load(a.trace)
     if a.cmd == "why":
         print(explain(runs[a.run_id]))
     elif a.cmd == "replay":
+        from .llm import LLM
         r = replay(runs[a.run_id], LLM(), a.from_step, a.without_lessons, a.inject)
         print(json.dumps(r, indent=1))
     else:
-        llm = LLM()
+        llm = None
+        if a.live_replay:
+            from .llm import LLM
+            llm = LLM()
         allr = [(k, v) for k, v in runs.items() if v["result"] and v["run"]["condition"] == a.condition]
         misses = [x for x in allr if not x[1]["result"]["correct"]]
         hits = [x for x in allr if x[1]["result"]["correct"]]
         pick = (misses + hits)[: a.limit]  # misses first: an audit report must show failures
-        rows = [(k, v, counterfactual(v, llm)) for k, v in pick]
+        rows = [(k, v, counterfactual(v, llm) if llm else None) for k, v in pick]
         n_ok = sum(1 for _, v in allr if v["result"]["correct"])
         title = f"Decision audit report ({a.condition}: {n_ok}/{len(allr)} correct; {len(misses)} misses shown first)"
         open(a.out, "w").write(to_html(rows, title))

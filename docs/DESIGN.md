@@ -1,35 +1,24 @@
 # Hindsight: design
 
-Hindsight is a small, real multi-agent system (purchase approvals at a fictional company) wrapped in three things
-that Meko makes possible:
+A small multi-agent system (purchase approvals at a fictional company, synthetic data) with three add-ons.
 
-A. **Black box.** Every step of every agent is recorded as a Meko conversation (inputs, retrieved context with
-   sources and scores, output, token cost). `blackbox why` explains a decision in plain words. `blackbox replay`
-   re-runs the agents from any step, with or without a lesson, so you can see what changed the outcome.
-B. **Lesson exchange.** When the audit shows an agent was wrong, that agent writes a short general lesson into Meko
-   memory (`memory_add`), promoted to shared knowledge (`memory_promote`). Other agents find it with
-   `context_search` before they act. Measured by an A/B run on the same held-out requests.
-C. **Token report.** Real token counts from the model (usage metadata) for three conditions: full handbook in the
-   prompt, Meko retrieval only, Meko retrieval plus lessons. Also written to Meko with `track_token_usage`.
+* **A. Black box.** Every step of every agent is written to a local JSONL trace: query, retrieved context (source, id, score, text), prompt, output, token usage. `blackbox why` and `blackbox report` read only that trace (offline). `blackbox replay` re-runs agents from a recorded step with a new model call. For some conditions the steps are also mirrored to Meko conversations (lossy, see README).
+* **B. Lesson exchange.** When the audit shows an agent was wrong on a training case, that agent writes a short lesson into Meko memory (`memory_add`), promoted to the datapack (`memory_promote`). Lessons are read with `knowledgebase_search`; `context_search` does not surface them because of its distance floor.
+* **C. Token report.** Real `usageMetadata` token counts per call, summed per decision. Also sent to Meko with `track_token_usage` for mirrored runs.
 
 ## Pipeline
-intake (free text -> fields) -> policy (rules, effective USD, proposed label) -> approver (final label + plain reason).
-Labels: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT.
+intake (free text to fields) -> policy (rules, effective USD, proposed label) -> approver (final label and plain reason). Labels: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT.
 
 ## Ground truth
-A deterministic rule engine (`scenario.py`) implements the handbook. It is the "audit". The agents never see it.
-Requests are generated with seeded randomness and traps: currency conversion, monthly prices (x12), repeat orders
-inside 30 days, inclusive threshold edges, unapproved software vendors, 6-hour business class edge, outages.
+A deterministic rule engine (`scenario.py`) implements the handbook and is the audit. The agents never see it. Requests are seeded and include traps: currency conversion, monthly prices (x12), repeat orders within 30 days, inclusive threshold edges, unapproved software vendors, the 6-hour business class edge, outages.
 
-## Experiment
-1. Held-out requests through `full-context` and `meko-retrieval` (no lessons exist yet).
-2. Training requests through the pipeline with audit feedback; failing agents write lessons (max 2 per failure type).
-3. Same held-out requests through `meko+lessons`.
-We report accuracy and mean tokens per decision with counts, not just percentages. Small samples are small samples.
+## Conditions
+Held-out set of 30 cases, same for every condition: full handbook; Meko retrieval only; pinned rule card plus Meko retrieval; pinned card only (ablation); each of the retrieval variants with lessons. Training pass of 24 cases writes the lessons. See docs/RESULTS.md for numbers and notes.
 
-## Honest limits
-- The company, handbook and requests are synthetic. Distractor policy documents are synthetic too.
-- The model is a free Gemini model; it may already do well without lessons. We report whatever we measure.
-- Lessons are model-written. We cap them and show them verbatim.
-- AI assistance: this project was built by an AI agent working for the entrant, who reviewed it. The video narration
-  is by the entrant (rules of the contest permitting).
+## Limits
+* Synthetic company, handbook, distractors and requests.
+* One free model, one seed, n=30: a one-case gap is within noise.
+* Lessons are model-written after seeing the correct label (oracle feedback).
+* The rule card and the trace reader are local; Meko retrieval did not add accuracy over the card in our measurement.
+* Replay is local re-execution, not Meko trace-and-resume.
+* Built with AI assistance; the demo voiceover is synthetic text-to-speech.

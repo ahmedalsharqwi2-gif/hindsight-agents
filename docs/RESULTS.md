@@ -1,14 +1,32 @@
 # Measured results
 
-Same 30 held-out cases per variant (`train` is the 24-case training pass). Real Gemini `usageMetadata` token counts, planner call included.
+Same 30 held-out cases per variant, one seed, model `gemini-3.5-flash-lite` (free tier), temperature 0. Token counts are the real
+Gemini `usageMetadata` of every call (planner call included). Intervals are Wilson 95%; with n=30 they are wide and they overlap.
 
-| Variant | Cases | Correct | Accuracy | Mean tokens / decision |
-|---|---|---|---|---|
-| full-context | 30 | 29 | 96.7% | 24100 |
-| meko-retrieval | 30 | 12 | 40.0% | 1787 |
-| train | 24 | 14 | 58.3% | 1643 |
-| meko+lessons | 30 | 16 | 53.3% | 1717 |
-| meko+pinned | 30 | 28 | 93.3% | 3213 |
-| meko+pinned+lessons | 30 | 29 | 96.7% | 3258 |
-| meko+lessons-v2 | 30 | 11 | 36.7% | 1941 |
-| meko+pinned+lessons-v2 | 30 | 28 | 93.3% | 3397 |
+| Variant | Cases | Correct | Accuracy (95% interval) | Mean tokens / decision | Note |
+|---|---|---|---|---|---|
+| Full handbook (policy + approver prompts), no Meko (`full-context`) | 30 | 29 | 96.7% (83-99%) | 24100 |  |
+| Meko retrieval only (`meko-retrieval`) | 30 | 12 | 40.0% (25-58%) | 1787 |  |
+| Pinned rule card + Meko retrieval (`meko+pinned`) | 30 | 28 | 93.3% (79-98%) | 3213 |  |
+| Pinned rule card only, no Meko retrieval (ablation) (`pinned-only`) | 30 | 28 | 93.3% (79-98%) | 2547 |  |
+| Meko retrieval + lessons (lesson retrieval fixed) (`meko+lessons-v2`) | 30 | 11 | 36.7% (22-54%) | 1941 |  |
+| Pinned card + Meko retrieval + lessons (lesson retrieval fixed) (`meko+pinned+lessons-v2`) | 30 | 28 | 93.3% (79-98%) | 3397 |  |
+| Meko retrieval + lessons, first attempt (`meko+lessons`) | 30 | 16 | 53.3% (36-70%) | 1717 | INVALID: no lesson was ever retrieved in this run; do not read it as a lesson effect |
+| Pinned card + Meko + lessons, first attempt (`meko+pinned+lessons`) | 30 | 29 | 96.7% (83-99%) | 3258 | INVALID: no lesson was ever retrieved in this run; do not read it as a lesson effect |
+| Training pass (24 cases, writes the lessons) (`train`) | 24 | 14 | 58.3% (39-76%) | 1643 | not a held-out result |
+
+## How to read this
+* **Full handbook baseline.** The intake agent gets no handbook (it only extracts fields). The policy and approver prompts each get the whole
+  handbook (16 policy documents plus 20 distractors). The ~24,100 figure is the mean over all three steps of one decision.
+* **One-off card cost.** The pinned rule card was distilled once by the model from the documents: 12,137 tokens, not included in the per-decision
+  figures. At about 21553 tokens saved per decision against the full-handbook baseline it is paid back within the first decision.
+* **Pinned card alone vs card + Meko retrieval.** The ablation shows the rule card alone scored 28/30 at 2547 tokens, the same
+  accuracy as card + Meko retrieval (28/30 at about 3,213). In this experiment Meko retrieval added no measured accuracy on top of the card, and cost about
+  666 extra tokens per decision. Meko retrieval alone (12/30) was not enough.
+* **Full handbook vs pinned card alone.** 29/30 vs 28/30: a difference of 1 case(s) in one sample at one seed. We do not claim equal quality.
+  Cases right with the full handbook but wrong with the card only: h-012. The reverse: none.
+* **Lessons.** After retrieval was fixed, lessons did not change accuracy (11/30 vs 12/30 without the card, 28/30 vs 28/30 with it). The two rows marked INVALID never surfaced a lesson.
+  They are kept only so nobody has to wonder whether we hid them.
+* **Where the runs are recorded.** All conditions are in the local trace `docs/results/trace-MEKO.jsonl`. Meko conversations exist for the full-context and
+  pinned+lessons-v2 conditions (re-sent after an agent-id bug, see README) and for the first 25 pinned-only runs; the Meko free tier then stopped at its
+  lifetime limit of 1,000 `conversation_add_message` calls, so the last 5 pinned-only runs are local only.
