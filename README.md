@@ -7,6 +7,9 @@ so a non-technical reader can see why, and replayed from any step. Context and l
 * **B. Lesson exchange**: when an agent gets a case wrong, a lesson is written to Meko memory, promoted to the datapack, and read by other agents before acting.
 * **C. Token report**: every number is the real `usageMetadata` of the Gemini call, planner calls included.
 
+## Demo video
+[demo/hindsight-demo.mp4](demo/hindsight-demo.mp4) (2 min). The voiceover is a synthetic text-to-speech voice (Microsoft Edge neural voice via the free `edge-tts` package); the script is in `demo/voiceover-script.json`.
+
 ## Measured results
 See [docs/RESULTS.md](docs/RESULTS.md) and the raw files in `docs/results/` (state, full trace, pinned card).
 30 held-out cases, one seed, model `gemini-3.5-flash-lite` (free tier). Small n: a one-case gap is within noise.
