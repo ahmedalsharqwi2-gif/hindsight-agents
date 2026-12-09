@@ -15,6 +15,14 @@ A deterministic rule engine (`scenario.py`) implements the handbook and is the a
 ## Conditions
 Held-out set of 30 cases, same for every condition: full handbook; Meko retrieval only; pinned rule card plus Meko retrieval; pinned card only (ablation); each of the retrieval variants with lessons. Training pass of 24 cases writes the lessons. See docs/RESULTS.md for numbers and notes.
 
+## Trace integrity
+
+Each trace line is hash-chained: `prev` is the previous line's hash, `h` is SHA-256 over `prev` and the canonical
+JSON of the record. The writer (`hindsight.pipeline.Tracer`) continues an existing chain when it appends, and the
+verifier (`hindsight.chain.verify`, run by `blackbox check`) reports the first line that does not match: an edited
+field, a deleted line, a reordered pair, or a line appended without a chain. This is evidence of edits to the shipped
+file. It is not a signature and not proof that a run happened, because anyone can rebuild a chain from edited content.
+
 ## Limits
 * Synthetic company, handbook, distractors and requests.
 * One free model, one seed, n=30: a one-case gap is within noise.

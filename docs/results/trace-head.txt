@@ -1,0 +1,5 @@
+trace: docs/results/trace-MEKO.jsonl
+lines: 1475
+head: 725d56f413e389b2c65bddea80e5d533cbc204556ff2ce5af9400538a351b630
+sealed: 2026-12-09
+note: this anchor lives in the same repository as the trace; it is not an external timestamp.

@@ -3,7 +3,7 @@
   python -m hindsight.blackbox why  <run_id> --trace runs/trace-MEKO.jsonl
   python -m hindsight.blackbox replay <run_id> --from 1 --without-lessons --trace ...
   python -m hindsight.blackbox report --trace ... --out report.html [--limit 12] [--live-replay]
-  python -m hindsight.blackbox check --trace ...   (offline structural check of every recorded run)
+  python -m hindsight.blackbox check --trace ...   (offline structural check of every recorded run, plus the hash chain)
 
 `why` and `report` are OFFLINE: they read only the recorded trace, need no API key, and make no model call.
 `replay` and `report --live-replay` are LIVE: they call the model again from recorded state (a local counterfactual
@@ -17,6 +17,7 @@ import json, re
 import uuid
 
 from .agents import SYSTEM, build_prompt
+from .chain import verify as verify_chain
 
 ROLES = ["intake", "policy", "approver"]
 
@@ -68,9 +69,10 @@ def explain(run: dict) -> str:
 
 def check_trace(run: dict) -> list[str]:
     """Structural consistency check of one recorded run. Returns a list of problems (empty = consistent).
-    This is NOT a tamper-proof signature: the trace has no hash chain. It catches a missing, duplicated or
-    reordered step, a final answer that differs from the approver step, a wrong correct flag, and a rule
-    id cited by the policy or approver step that never appears in anything retrieved in the run."""
+    This catches a missing, duplicated or reordered step, a final answer that differs from the approver step,
+    a wrong correct flag, and a rule id cited by the policy or approver step that never appears in anything
+    retrieved in the run. It reads the run as recorded; whether the recording itself was edited is answered by
+    the hash chain, which `check` verifies separately (see hindsight/chain.py for what that does and does not prove)."""
     problems = []
     steps, res = run.get("steps") or [], run.get("result")
     if not run.get("run"):
@@ -195,7 +197,16 @@ def main():
         for k, v in bad.items():
             print(k, "; ".join(v))
         print(f"checked {len(runs)} runs, {len(bad)} with problems")
-        raise SystemExit(1 if (bad and a.strict) else 0)
+        ch = verify_chain(a.trace)
+        if ch["chained"] == 0:
+            print(f"hash chain: not present in {a.trace} (written before the chain existed)")
+        elif ch["ok"]:
+            print(f"hash chain: {ch['lines']} lines verified, head {ch['head'][:16]}")
+        else:
+            print(f"hash chain: BROKEN, first problem at line {ch['first_bad']}")
+            for p in ch["problems"][:10]:
+                print(f"  {p}")
+        raise SystemExit(1 if ((bad or not ch["ok"]) and a.strict) else 0)
     if a.cmd == "why":
         print(explain(runs[a.run_id]))
     elif a.cmd == "replay":

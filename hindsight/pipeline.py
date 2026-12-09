@@ -7,6 +7,7 @@ import time
 import uuid
 
 from .agents import SYSTEM, build_prompt, context_query
+from .chain import GENESIS, seal
 from .scenario import Case
 
 ROLES = ["intake", "policy", "approver"]
@@ -35,10 +36,28 @@ def intake_matches(got: dict, truth: dict) -> list[str]:
 
 
 class Tracer:
-    """Writes every step to a local JSONL file and, if a Meko client is given, to a Meko conversation."""
+    """Writes every step to a local JSONL file and, if a Meko client is given, to a Meko conversation.
 
-    def __init__(self, path: str, meko=None, mirror: bool = True):
+    Each line is hash-chained (see hindsight/chain.py): `prev` is the previous line's hash and
+    `h` is the hash of this line's content. `python -m hindsight.blackbox check` verifies it.
+    """
+
+    def __init__(self, path: str, meko=None, mirror: bool = True, chain: bool = True):
         self.path, self.meko, self.mirror = path, meko, mirror and meko is not None
+        self.chain = chain
+        self._prev = GENESIS if chain else None
+        if chain and os.path.exists(path):
+            # resume an existing trace: continue from its head rather than starting a second chain
+            with open(path, "r", encoding="utf-8") as fh:
+                last = None
+                for raw in fh:
+                    if raw.strip():
+                        last = raw
+                if last:
+                    try:
+                        self._prev = json.loads(last).get("h") or GENESIS
+                    except json.JSONDecodeError:
+                        self._prev = GENESIS
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
 
     def start(self, run_id: str, case: Case, condition: str) -> str | None:
@@ -67,6 +86,9 @@ class Tracer:
         self._w({"type": "result", "run_id": run_id, **result})
 
     def _w(self, obj):
+        if self.chain:
+            obj = seal(obj, self._prev)
+            self._prev = obj["h"]
         with open(self.path, "a") as f:
             f.write(json.dumps(obj, default=str) + "\n")
 

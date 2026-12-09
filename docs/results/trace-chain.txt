@@ -1,0 +1,22 @@
+trace: docs/results/trace-MEKO.jsonl
+lines: 1475
+
+1. as shipped: ok=True, 1475 lines, head 725d56f413e389b2
+
+2. one field edited on line 11: ok=False, first problem line 11
+   line 11: content does not match its own hash (this line was edited)
+
+3. line 11 deleted: ok=False, first problem line 11
+   line 11: prev does not match the previous line's hash (a line was removed, inserted or reordered above it)
+
+4. lines 11 and 12 swapped: ok=False, first problem line 11
+   line 11: prev does not match the previous line's hash (a line was removed, inserted or reordered above it)
+   line 12: prev does not match the previous line's hash (a line was removed, inserted or reordered above it)
+   line 13: prev does not match the previous line's hash (a line was removed, inserted or reordered above it)
+
+5. an unchained line appended: ok=False, first problem line 1476
+   line 1476: no chain fields (written before the chain existed)
+
+What this proves: the file is the file that was written, line for line, unless someone
+rebuilt the whole chain. It does not prove the run happened: that needs a signature with a
+key the operator cannot mint, or the head published somewhere the operator does not control.

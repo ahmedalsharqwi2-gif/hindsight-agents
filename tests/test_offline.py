@@ -1,6 +1,7 @@
 """Offline smoke test: no API key, no network. Run: python3 -m unittest discover tests"""
 import json, os, tempfile, unittest
 from hindsight import blackbox
+from hindsight import chain
 
 TRACE = os.path.join(os.path.dirname(__file__), "..", "docs", "results", "trace-MEKO.jsonl")
 
@@ -89,6 +90,69 @@ class TraceChecks(unittest.TestCase):
         """The shipped trace has exactly two runs that cite POL-01 without retrieving it; the check reports them, nothing is hidden."""
         bad = [k for k, v in blackbox.load(TRACE).items() if (v["result"] or v["steps"]) and blackbox.check_trace(v)]
         self.assertEqual(len(bad), 2, bad)
+
+    # ---- hash chain over the trace
+
+    def test_shipped_trace_chain_verifies(self):
+        r = chain.verify(TRACE)
+        self.assertTrue(r["ok"], r["problems"][:3])
+        self.assertEqual(r["chained"], r["lines"])
+
+    def _sealed(self, n=5):
+        recs = [json.loads(l) for l in open(TRACE) if l.strip()][:n]
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "t.jsonl")
+        with open(p, "w") as fh:
+            for rec in chain.seal_lines([{k: v for k, v in r.items() if k not in chain.CHAIN_FIELDS} for r in recs]):
+                fh.write(json.dumps(rec) + "\n")
+        return p
+
+    def test_chain_catches_an_edited_line(self):
+        p = self._sealed()
+        lines = open(p).readlines()
+        rec = json.loads(lines[2]); rec["tampered"] = 1
+        lines[2] = json.dumps(rec) + "\n"
+        open(p, "w").writelines(lines)
+        r = chain.verify(p)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["first_bad"], 3)
+        self.assertTrue(any("edited" in x for x in r["problems"]))
+
+    def test_chain_catches_a_deleted_line(self):
+        p = self._sealed()
+        lines = open(p).readlines()
+        del lines[2]
+        open(p, "w").writelines(lines)
+        r = chain.verify(p)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["first_bad"], 3)
+
+    def test_chain_catches_swapped_lines(self):
+        p = self._sealed()
+        lines = open(p).readlines()
+        lines[1], lines[2] = lines[2], lines[1]
+        open(p, "w").writelines(lines)
+        self.assertFalse(chain.verify(p)["ok"])
+
+    def test_chain_catches_an_unchained_line(self):
+        p = self._sealed()
+        rec = json.loads(open(p).readline())
+        rec.pop("h"); rec.pop("prev")
+        with open(p, "a") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        r = chain.verify(p)
+        self.assertFalse(r["ok"])
+        self.assertTrue(any("no chain fields" in x for x in r["problems"]))
+
+    def test_tracer_writes_a_verifiable_chain(self):
+        from hindsight.pipeline import Tracer
+        d = tempfile.mkdtemp(); p = os.path.join(d, "trace.jsonl")
+        t = Tracer(p)
+        t._w({"type": "run", "run_id": "x"})
+        t._w({"type": "result", "run_id": "x"})
+        r = chain.verify(p)
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertEqual(r["chained"], 2)
 
 
 if __name__ == "__main__":

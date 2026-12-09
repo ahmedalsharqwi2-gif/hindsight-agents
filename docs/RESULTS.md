@@ -40,3 +40,5 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
   pinned+lessons-v2 conditions (re-sent after an agent-id bug, see README) and for the first 25 pinned-only runs; the Meko free tier then stopped at its
   lifetime limit of 1,000 `conversation_add_message` calls, so the last 5 pinned-only runs are local only. The `meko-card-fetch` runs are local-only by
   design (no conversation mirroring, knowledge base reads only), and their 30 runs are in the same trace.
+  The shipped trace is hash-chained; `python3 -m hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl`
+  verifies it, and [docs/results/trace-chain.txt](docs/results/trace-chain.txt) shows the chain catching edits.

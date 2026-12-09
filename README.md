@@ -50,6 +50,21 @@ The black box reads a local JSONL trace, and the rule card is a local file. Both
 * **What the card in Meko actually does.** Fetching the card from Meko and using that text instead of the local file gave 29/30 at 2,556 tokens per decision, against 28/30 at 2,547 for the local file. Same card text, so this is the same condition sampled again: the only case that moved is h-012, where the local-card run typed the label `AUTO_APPRO_VE`. That is not an accuracy gain, and we do not claim one. The card also comes back at rank 4 of 11 hits on a plain decision question, so it has to be fetched deliberately.
 `python3 -m tools.meko_separation` prints the separation checks and `python3 -m tools.meko_card_run` reruns the card-fetch condition; the recorded outputs are [docs/results/meko-separation.txt](docs/results/meko-separation.txt) and [docs/RESULTS.md](docs/RESULTS.md).
 
+## Trace integrity
+
+Every line of `docs/results/trace-MEKO.jsonl` carries `prev` (the previous line's hash) and `h`, the SHA-256 of
+`prev` plus that line's content, so the file is a hash chain from the first line to the last. `python3 -m
+hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl` verifies it and prints the head hash; `python3 -m
+tools.chain_trace demo --trace docs/results/trace-MEKO.jsonl --out docs/results/trace-chain.txt` breaks a copy
+three ways (an edited field, a deleted line, two swapped lines, plus an appended line with no chain) and shows the
+verifier naming the line each time. The recorded output is [docs/results/trace-chain.txt](docs/results/trace-chain.txt),
+and the head at the time of writing is in [docs/results/trace-head.txt](docs/results/trace-head.txt).
+
+What that proves: the file you have is the file that was written, line for line, unless someone rebuilt the whole
+chain. What it does not prove: that the run happened. Rebuilding the chain is possible because the recorder is not
+a signing authority, and the head hash sits in this same repository. A real proof would need a signature with a key
+we cannot mint, or the head published somewhere we do not control. We say that instead of calling the trace tamper proof.
+
 ## What we would do with one more month
 * **Retrieval quality, then multi-seed**: the open question is whether better retrieval beats the card, not whether the card beats stuffing.
 * **A real decision log** instead of synthetic requests, to test whether the recorder is useful outside a purchase approval.
@@ -79,7 +94,7 @@ python3 -m hindsight.blackbox why meko+pinned+lessons-v2-h-003-e1cd6c --trace do
 python3 -m hindsight.blackbox report --trace docs/results/trace-MEKO.jsonl --out /tmp/report.html --condition meko+pinned+lessons-v2
 python3 -m hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl   # structural check of all 265 recorded runs; reports 2 known runs, add --strict for exit code 1
 ```
-`why` explains one decision from its trace in plain words. The example above (h-003, EUR 2,880, about USD 3,110) is a WRONG decision on purpose: the rule says DEPT_HEAD, the run answered MANAGER, and `why` ends with "Audit says: DEPT_HEAD (does NOT match)". `check` is a structural consistency check, not a signature: it catches a missing, duplicated or reordered step, a final answer that differs from the approver step, a wrong correct flag, and a POL rule cited but never retrieved in that run. It reports 2 shipped runs (`train-t-008-644398` and `meko+lessons-v2-h-002-e9f1d2`) that cite POL-01 without retrieving it; the trace has no hash chain, so it cannot prove nobody edited the file. `python3 -m hindsight.summarize` rebuilds docs/RESULTS.md only from a full run (needs `runs/`, see below). `report` writes the audit report (open `/tmp/report.html`; each step has a "Show the retrieved passages" section with the full text). Our own report is already in `docs/results/report.html`.
+`why` explains one decision from its trace in plain words. The example above (h-003, EUR 2,880, about USD 3,110) is a WRONG decision on purpose: the rule says DEPT_HEAD, the run answered MANAGER, and `why` ends with "Audit says: DEPT_HEAD (does NOT match)". `check` is a structural consistency check plus a hash-chain verification, and the chain is not a signature: it catches a missing, duplicated or reordered step, a final answer that differs from the approver step, a wrong correct flag, and a POL rule cited but never retrieved in that run. It reports 2 shipped runs (`train-t-008-644398` and `meko+lessons-v2-h-002-e9f1d2`) that cite POL-01 without retrieving it. On top of that, `check` verifies the hash chain over the trace (see Trace integrity below). `python3 -m hindsight.summarize` rebuilds docs/RESULTS.md only from a full run (needs `runs/`, see below). `report` writes the audit report (open `/tmp/report.html`; each step has a "Show the retrieved passages" section with the full text). Our own report is already in `docs/results/report.html`.
 
 ## Full run (about 1,000 Gemini calls; more than a day on one free key)
 Needs Python 3.10+ (standard library only), a free Meko account and free Google AI Studio keys.
