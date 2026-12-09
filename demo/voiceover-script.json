@@ -9,7 +9,7 @@
  ],
  [
   "dash",
-  "Here is the datapack in Meko: about one hundred forty-eight thousand tokens of knowledge base, and sixteen memories, all promoted. These are the lessons the agents wrote for each other. Some of the runs are also mirrored into Meko conversations, but the full record is the local trace."
+  "Here is the datapack in Meko. Thirty-six documents in the knowledge base, which the full-handbook baseline re-sends twice on every decision: about twenty-three thousand five hundred tokens of context. And sixteen memories, all promoted. These are the lessons the agents wrote for each other. Some runs are also mirrored into Meko conversations, with per-step messages and token usage. The full record is the local trace."
  ],
  [
   "report_top",
