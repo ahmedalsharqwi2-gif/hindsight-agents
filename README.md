@@ -30,6 +30,7 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 * **A gap the trace revealed.** Promoted lessons were invisible to `context_search` because of its distance floor, so the first lesson runs retrieved nothing. Reading our own trace is how we found that. We switched to `knowledgebase_search` and re-ran those conditions as the v2 rows; the first-attempt rows stay in RESULTS.md marked INVALID.
 * **Conversations mirror the steps** for two conditions (60 runs) with per-step messages and token usage. Partial, see below.
 * **`track_token_usage`** records the usage of every call; every token figure in this repo is that recorded number.
+* **Two datapacks, separate contexts.** The rule card is stored as a knowledge document, and a second datapack holds a different synthetic context; see Context separation below.
 
 ## What the numbers say, and what they do not
 * **No measurable difference at n=30** between the rule card alone and the rule card plus Meko retrieval: 28/30 vs 28/30, Wilson 95% intervals 79-98%, overlapping. Retrieval cost about 660 tokens per decision more.
@@ -43,10 +44,15 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 Used: knowledge base (36 documents, `context_search`, `knowledgebase_search`), memory plus promotion (16 lessons), conversations with per-step messages and token usage (partial, see below), `track_token_usage`.
 The black box reads a local JSONL trace, and the rule card is a local file. Both are in the repo.
 
+## Context separation, and the card inside Meko
+Two of the three gaps we had listed are closed, without re-running the experiment (no measurement changed):
+* **The rule card is a Meko knowledge document now**, `pinned-rule-card.md` in the datapack, not only a local file.
+* **A second datapack holds a different context** (`hindsight-team-b`, a synthetic Team B procurement addendum). The same two questions were asked of both datapacks: each returned only its own documents, with no cross-datapack hits.
+`python3 -m tools.meko_separation` does this and prints the result; the recorded output is [docs/results/meko-separation.txt](docs/results/meko-separation.txt). This is a capability check, not a measurement: it says nothing about accuracy.
+
 ## What we would do with one more month
-* **Store the rule card as a Meko knowledge document** instead of a local file, so the winning condition is a Meko condition too.
-* **Separate two contexts with a second datapack**, so one team's handbook and lessons cannot leak into another's retrieval.
 * **Retrieval quality, then multi-seed**: the open question is whether better retrieval beats the card, not whether the card beats stuffing.
+* **A real decision log** instead of synthetic requests, to test whether the recorder is useful outside a purchase approval.
 Not used today: artifacts, Postgres-backed features, Meko's trace-and-resume.
 
 ### Trace and conversations: what is and is not in Meko

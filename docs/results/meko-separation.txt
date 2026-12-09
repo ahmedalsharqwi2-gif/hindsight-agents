@@ -1,0 +1,17 @@
+main datapack hindsight = 06139477-a951-462a-8f23-c2e574d5d055
+second datapack hindsight-team-b = eebcffea-64f2-4a0f-b2c8-9381f65a40ea
+conversation used for the searches = 309fbfddbb754e96a0a928f3558d2151
+
+documents uploaded
+  hindsight: pinned-rule-card.md (2434 bytes, the card that was a local file)
+  hindsight-team-b: team-b-procurement-addendum.md (309 bytes, exists only in this datapack)
+
+knowledgebase_search, same two questions against both datapacks
+  Q: what are the approval thresholds in the rule card
+    hindsight        4 hit(s): handbook document, handbook document, handbook document, pinned rule card
+    hindsight-team-b 1 hit(s): team-b addendum
+  Q: who must approve a Team B purchase above 200 USD
+    hindsight        3 hit(s): handbook document, pinned rule card, handbook document
+    hindsight-team-b 1 hit(s): team-b addendum
+
+separation: 0 cross-datapack leak(s). Each datapack returned only its own documents.
