@@ -38,4 +38,5 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
   They are kept only so nobody has to wonder whether we hid them.
 * **Where the runs are recorded.** All conditions are in the local trace `docs/results/trace-MEKO.jsonl`. Meko conversations exist for the full-context and
   pinned+lessons-v2 conditions (re-sent after an agent-id bug, see README) and for the first 25 pinned-only runs; the Meko free tier then stopped at its
-  lifetime limit of 1,000 `conversation_add_message` calls, so the last 5 pinned-only runs are local only.
+  lifetime limit of 1,000 `conversation_add_message` calls, so the last 5 pinned-only runs are local only. The `meko-card-fetch` runs are local-only by
+  design (no conversation mirroring, knowledge base reads only), and their 30 runs are in the same trace.
