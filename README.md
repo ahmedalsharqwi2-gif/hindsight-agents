@@ -30,7 +30,7 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 * **A gap the trace revealed.** Promoted lessons were invisible to `context_search` because of its distance floor, so the first lesson runs retrieved nothing. Reading our own trace is how we found that. We switched to `knowledgebase_search` and re-ran those conditions as the v2 rows; the first-attempt rows stay in RESULTS.md marked INVALID.
 * **Conversations mirror the steps** for two conditions (60 runs) with per-step messages and token usage. Partial, see below.
 * **`track_token_usage`** records the usage of every call; every token figure in this repo is that recorded number.
-* **Two datapacks, separate contexts.** The rule card is stored as a knowledge document, and a second datapack holds a different synthetic context; see Context separation below.
+* **Two datapacks, separate contexts.** The rule card is stored as a knowledge document, a second datapack holds a conflicting synthetic context, and the same decision question gets each context's own answer; see Context separation below.
 
 ## What the numbers say, and what they do not
 * **No measurable difference at n=30** between the rule card alone and the rule card plus Meko retrieval: 28/30 vs 28/30, Wilson 95% intervals 79-98%, overlapping. Retrieval cost about 660 tokens per decision more.
@@ -45,10 +45,10 @@ Used: knowledge base (36 documents, `context_search`, `knowledgebase_search`), m
 The black box reads a local JSONL trace, and the rule card is a local file. Both are in the repo.
 
 ## Context separation, and the card inside Meko
-Two of the three gaps we had listed are closed, without re-running the experiment (no measurement changed):
-* **The rule card is a Meko knowledge document now**, `pinned-rule-card.md` in the datapack, not only a local file.
-* **A second datapack holds a different context** (`hindsight-team-b`, a synthetic Team B procurement addendum). The same two questions were asked of both datapacks: each returned only its own documents, with no cross-datapack hits.
-`python3 -m tools.meko_separation` does this and prints the result; the recorded output is [docs/results/meko-separation.txt](docs/results/meko-separation.txt). This is a capability check, not a measurement: it says nothing about accuracy.
+* **The rule card is a Meko knowledge document now**, `pinned-rule-card.md` in the datapack, not only a local file. The text Meko returns for it is byte-identical to the local file (2,434 characters, one chunk).
+* **A second datapack holds a different context** (`hindsight-team-b`, a synthetic Team B procurement addendum whose threshold deliberately contradicts the company card). Five questions were asked of both datapacks and each returned only its own documents: 0 cross-datapack hits. Asked the same decision question, the two datapacks give the two different answers their contexts imply.
+* **What the card in Meko actually does.** Fetching the card from Meko and using that text instead of the local file gave 29/30 at 2,556 tokens per decision, against 28/30 at 2,547 for the local file. Same card text, so this is the same condition sampled again: the only case that moved is h-012, where the local-card run typed the label `AUTO_APPRO_VE`. That is not an accuracy gain, and we do not claim one. The card also comes back at rank 4 of 11 hits on a plain decision question, so it has to be fetched deliberately.
+`python3 -m tools.meko_separation` prints the separation checks and `python3 -m tools.meko_card_run` reruns the card-fetch condition; the recorded outputs are [docs/results/meko-separation.txt](docs/results/meko-separation.txt) and [docs/RESULTS.md](docs/RESULTS.md).
 
 ## What we would do with one more month
 * **Retrieval quality, then multi-seed**: the open question is whether better retrieval beats the card, not whether the card beats stuffing.

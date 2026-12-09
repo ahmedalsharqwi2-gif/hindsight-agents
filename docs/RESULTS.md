@@ -9,6 +9,7 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
 | Meko retrieval only (`meko-retrieval`) | 30 | 12 | 40.0% (25-58%) | 1787 |  |
 | Pinned rule card + Meko retrieval (`meko+pinned`) | 30 | 28 | 93.3% (79-98%) | 3213 |  |
 | Pinned rule card only, no Meko retrieval (ablation) (`pinned-only`) | 30 | 28 | 93.3% (79-98%) | 2547 |  |
+| Pinned rule card fetched from Meko as a knowledge document (`meko-card-fetch`) | 30 | 29 | 96.7% (83-99%) | 2556 | same card text, fetched with `knowledgebase_search` |
 | Meko retrieval + lessons (lesson retrieval fixed) (`meko+lessons-v2`) | 30 | 11 | 36.7% (22-54%) | 1941 |  |
 | Pinned card + Meko retrieval + lessons (lesson retrieval fixed) (`meko+pinned+lessons-v2`) | 30 | 28 | 93.3% (79-98%) | 3397 |  |
 | Meko retrieval + lessons, first attempt (`meko+lessons`) | 30 | 16 | 53.3% (36-70%) | 1717 | INVALID: no lesson was ever retrieved in this run; do not read it as a lesson effect |
@@ -23,6 +24,16 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
 * **Pinned card alone vs card + Meko retrieval.** No measurable difference at n=30: the rule card alone scored 28/30 at 2,547 tokens, card + Meko retrieval scored 28/30 at about 3,213, and the Wilson 95% intervals (79-98% for both) overlap. Retrieval cost about 666 extra tokens per decision. Meko retrieval alone (12/30) was not enough.
 * **Full handbook vs pinned card alone.** 29/30 vs 28/30: a difference of 1 case(s) in one sample at one seed. We do not claim equal quality.
   Cases right with the full handbook but wrong with the card only: h-012. The reverse: none. That one case is a malformed label: the approver wrote AUTO_APPRO_VE instead of AUTO_APPROVE, with the reasoning itself correct. It stays counted as wrong.
+* **Card stored in Meko vs card in the prompt.** The rule card is also a Meko knowledge document now
+  (`pinned-rule-card.md`, 2,434 characters, one chunk). A variant fetched that document with `knowledgebase_search` and used the
+  returned text instead of the local file: 29/30 at 2,556 tokens per decision, against 28/30 at 2,547 for the local file. The card
+  text Meko returns is byte-identical to the local file, so this is the same condition sampled again, not a new capability. The one
+  case that moved is h-012, the malformed-label case: the local-card run typed `AUTO_APPRO_VE`, the Meko-fetch run typed `AUTO_APPROVE`.
+  Read it as no difference. Meko does not buy accuracy here; it buys the card living in the same store as the rest of the context.
+* **Where the card sits in retrieval.** Asked a decision question (`a 300 USD software purchase from an approved vendor, who must
+  approve it`), the main datapack returned the card at rank 4 of 11 hits, behind handbook sections and a lesson. So the card-in-Meko
+  path only works when it is fetched deliberately, which is what `meko-card-fetch` does; it is not something a plain decision query
+  will find for you. `python3 -m tools.meko_separation` prints that search result.
 * **Lessons.** After retrieval was fixed, lessons made no measurable difference (11/30 vs 12/30 without the card, 28/30 vs 28/30 with it). The two rows marked INVALID never surfaced a lesson.
   They are kept only so nobody has to wonder whether we hid them.
 * **Where the runs are recorded.** All conditions are in the local trace `docs/results/trace-MEKO.jsonl`. Meko conversations exist for the full-context and

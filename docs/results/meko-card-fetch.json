@@ -1,0 +1,13 @@
+[
+  {
+    "queries": [
+      {
+        "query": "approval thresholds effective USD amount rule card",
+        "hits": 9,
+        "card_hits": 1
+      }
+    ],
+    "chars": 2434,
+    "chunks": 1
+  }
+]
