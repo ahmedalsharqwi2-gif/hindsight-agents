@@ -40,6 +40,7 @@ def main():
     pm = {r["case_id"]: r["correct"] for r in d["pinned-only"]}
     only_full = sorted(c for c in fm if fm[c] and not pm.get(c))
     only_pin = sorted(c for c in pm if pm[c] and not fm.get(c))
+    label_note = ("That one case is a malformed label: the approver wrote AUTO_APPRO_VE instead of AUTO_APPROVE, with the reasoning itself correct. It stays counted as wrong." if "h-012" in only_full else "")
     text = f"""# Measured results
 
 Same 30 held-out cases per variant, one seed, model `gemini-3.5-flash-lite` (free tier), temperature 0. Token counts are the real
@@ -52,12 +53,13 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
   handbook (16 policy documents plus 20 distractors). The ~24,100 figure is the mean over all three steps of one decision.
 * **One-off card cost.** The pinned rule card was distilled once by the model from the documents: {card:,} tokens, not included in the per-decision
   figures. At about {full['mean_total_tokens']-pin['mean_total_tokens']:.0f} tokens saved per decision against the full-handbook baseline it is paid back within the first decision.
-* **Pinned card alone vs card + Meko retrieval.** The ablation shows the rule card alone scored {pin['correct']}/30 at {pin['mean_total_tokens']:.0f} tokens, the same
-  accuracy as card + Meko retrieval (28/30 at about 3,213). In this experiment Meko retrieval added no measured accuracy on top of the card, and cost about
+* **Pinned card alone vs card + Meko retrieval.** No measurable difference at n=30: the rule card alone scored {pin['correct']}/30 at {pin['mean_total_tokens']:.0f} tokens,
+  card + Meko retrieval scored 28/30 at about 3,213, and the Wilson 95% intervals (79-98% for both) overlap. Retrieval cost about
   {3213-pin['mean_total_tokens']:.0f} extra tokens per decision. Meko retrieval alone (12/30) was not enough.
 * **Full handbook vs pinned card alone.** {full['correct']}/30 vs {pin['correct']}/30: a difference of {full['correct']-pin['correct']} case(s) in one sample at one seed. We do not claim equal quality.
   Cases right with the full handbook but wrong with the card only: {', '.join(only_full) or 'none'}. The reverse: {', '.join(only_pin) or 'none'}.
-* **Lessons.** After retrieval was fixed, lessons did not change accuracy (11/30 vs 12/30 without the card, 28/30 vs 28/30 with it). The two rows marked INVALID never surfaced a lesson.
+  {label_note}
+* **Lessons.** After retrieval was fixed, lessons made no measurable difference (11/30 vs 12/30 without the card, 28/30 vs 28/30 with it). The two rows marked INVALID never surfaced a lesson.
   They are kept only so nobody has to wonder whether we hid them.
 * **Where the runs are recorded.** All conditions are in the local trace `docs/results/trace-MEKO.jsonl`. Meko conversations exist for the full-context and
   pinned+lessons-v2 conditions (re-sent after an agent-id bug, see README) and for the first 25 pinned-only runs; the Meko free tier then stopped at its

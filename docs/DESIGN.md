@@ -19,6 +19,6 @@ Held-out set of 30 cases, same for every condition: full handbook; Meko retrieva
 * Synthetic company, handbook, distractors and requests.
 * One free model, one seed, n=30: a one-case gap is within noise.
 * Lessons are model-written after seeing the correct label (oracle feedback).
-* The rule card and the trace reader are local; Meko retrieval did not add accuracy over the card in our measurement.
+* The rule card and the trace reader are local. In our measurement there is no measurable difference at n=30 between the card alone and the card plus Meko retrieval (28/30 vs 28/30, overlapping intervals).
 * Replay is local re-execution, not Meko trace-and-resume.
 * Built with AI assistance; the demo voiceover is synthetic text-to-speech.

@@ -24,16 +24,30 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 | Pinned rule card + Meko retrieval | 28/30 | about 3,210 |
 | **Pinned rule card only, no Meko retrieval** (ablation) | 28/30 | about 2,550 |
 
-What this shows, and what it does not:
-* A compact rule card, distilled once from the documents (12,137 tokens, one-off, not in the per-decision numbers), used about 9x fewer tokens than the full-handbook prompt (24,100 vs 2,550) and got one fewer case right (28 vs 29, one sample, one seed). We do not claim equal quality.
-* **Meko retrieval did not help on top of the card in this experiment**: the card alone got the same 28/30 and cost about 660 tokens less. Meko retrieval alone failed (12/30): chunks often missed the needed rule.
-* **Lessons did not help**: 11/30 vs 12/30 without the card and 28/30 vs 28/30 with it. The generic lessons our agents wrote did not fix retrieval misses. The mechanism works (written, promoted, read, visible in the trace) but we have no evidence it raises accuracy at this size.
-* Our first lesson runs never surfaced a lesson (promoted lessons sit in the knowledge base and `context_search` hides them behind its distance floor). We found this by reading our own trace, fixed it with `knowledgebase_search` and re-ran as the "v2" variants. The first-attempt rows in RESULTS.md are labelled INVALID.
+## What Meko did in this build
+* **Indexed once, then searched instead of re-read.** The 36 documents (16 policy, 20 distractors) were uploaded to the datapack knowledge base once. The full-handbook baseline re-sends that corpus in both the policy and the approver prompt: about 23,500 tokens of context per decision, measured (11,691 and 11,813 input tokens on those two prompts, against 920 and 1,040 with only the rule card).
+* **16 lessons written and promoted** through memory, then retrieved with `knowledgebase_search`.
+* **A gap the trace revealed.** Promoted lessons were invisible to `context_search` because of its distance floor, so the first lesson runs retrieved nothing. Reading our own trace is how we found that. We switched to `knowledgebase_search` and re-ran those conditions as the v2 rows; the first-attempt rows stay in RESULTS.md marked INVALID.
+* **Conversations mirror the steps** for two conditions (60 runs) with per-step messages and token usage. Partial, see below.
+* **`track_token_usage`** records the usage of every call; every token figure in this repo is that recorded number.
+
+## What the numbers say, and what they do not
+* **No measurable difference at n=30** between the rule card alone and the rule card plus Meko retrieval: 28/30 vs 28/30, Wilson 95% intervals 79-98%, overlapping. Retrieval cost about 660 tokens per decision more.
+* **Card vs full handbook:** a compact rule card, distilled once from the documents (12,137 tokens, one-off, not in the per-decision numbers), used about 9x fewer tokens than the full-handbook prompt (24,100 vs 2,547) and got one fewer case right (29/30 vs 28/30; one sample, one seed). We do not claim equal quality.
+* **The one case the card loses is a malformed label:** AUTO_APPRO_VE instead of AUTO_APPROVE, with the reasoning correct. It is counted as wrong.
+* **Meko retrieval alone** scored 12/30: chunks often missed the rule that decided the case.
+* **Lessons made no measurable difference** after the retrieval fix: 28/30 with the card either way, 11/30 vs 12/30 without it. The mechanism works and is visible in the trace; at this size we have no evidence it raises accuracy.
 * The "full handbook" baseline gives the whole handbook (16 policy documents plus 20 distractors) to the policy and approver prompts; the intake agent gets none.
 
-## How Meko is used, and how it is not
+## How Meko is used
 Used: knowledge base (36 documents, `context_search`, `knowledgebase_search`), memory plus promotion (16 lessons), conversations with per-step messages and token usage (partial, see below), `track_token_usage`.
-Not used: artifacts, Postgres-backed features, Meko's trace-and-resume. The black box reads a **local** JSONL trace, and the rule card is a local file, not stored in Meko. Our measurements show the knowledge-base retrieval did not add accuracy over the local card.
+The black box reads a local JSONL trace, and the rule card is a local file. Both are in the repo.
+
+## What we would do with one more month
+* **Store the rule card as a Meko knowledge document** instead of a local file, so the winning condition is a Meko condition too.
+* **Separate two contexts with a second datapack**, so one team's handbook and lessons cannot leak into another's retrieval.
+* **Retrieval quality, then multi-seed**: the open question is whether better retrieval beats the card, not whether the card beats stuffing.
+Not used today: artifacts, Postgres-backed features, Meko's trace-and-resume.
 
 ### Trace and conversations: what is and is not in Meko
 * The complete record of every condition is the local trace `docs/results/trace-MEKO.jsonl`.
