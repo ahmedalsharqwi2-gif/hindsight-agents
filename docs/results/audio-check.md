@@ -5,7 +5,7 @@ This is a machine check. The audio track was extracted from `demo/hindsight-demo
 `demo/voiceover-script.json`. **No person has listened to the recording.** Nothing in the entry may
 say or imply that a human reviewed the audio; this file is the only claim about it.
 
-Video: 2:07.6, one audio track, seven spoken segments (`title`, `system`, `dash`, `report_top`,
+Original video: 2:07.6, one audio track, seven spoken segments (`title`, `system`, `dash`, `report_top`,
 `report_mid`, `results`, `honest`). Segment durations sum to 127.15 s.
 
 ## Transcript of the shipped video, as transcribed
@@ -26,9 +26,21 @@ Video: 2:07.6, one audio track, seven spoken segments (`title`, `system`, `dash`
 4. **Numbers.** "23,500" is spoken as intended; "148.5" or "148,500" does not appear anywhere in the
    transcript.
 
-## Status
+## Fixed, and re-checked by machine
 
-Not fixed yet. Fixing it means re-recording the `honest` segment from the script text (so the
-synthetic-voice line is spoken), rebuilding `demo/hindsight-demo.mp4` so the video is long enough for
-the full audio, and re-running this check. Until that is done and a person has listened, treat the
-audio as unverified.
+1. The `honest` segment was re-recorded from the script text (edge-tts, en-US-AndrewNeural, rate -3%), 19.15 s
+   instead of 16.30 s. A transcript of that segment alone now ends: "... every number is measured. The voiceover is
+   a synthetic voice. Thanks for watching."
+2. The video was rebuilt with an audio-first assembly: the spoken track is built and measured first (133.508 s), the
+   silent slide track is built to match (133.440 s) and the last frame is held for the difference, then the two are
+   muxed with no `-shortest` clip (final 133.520 s, 2:14). The old build let the video length decide and lost the
+   final four seconds.
+3. The shipped `demo/hindsight-demo.mp4` was re-transcribed end to end. The closing words are present: "... every
+   number is measured. The voiceover is a synthetic voice. Thanks for watching." The earlier transcript artefacts
+   ("Miko" for "Meko", "data pack" for "datapack") are unchanged, and "148.5" still appears nowhere.
+
+## What is still true
+
+**No person has listened to this recording.** Everything above is a machine transcript of the audio track. The
+entry must not claim or imply that a human reviewed the audio. The one check a person would add that this cannot:
+whether the voice is intelligible and the pacing works for a listener.
