@@ -57,9 +57,9 @@ git clone https://github.com/ahmedalsharqwi2-gif/hindsight-agents && cd hindsigh
 python3 -m unittest discover tests                                    # offline smoke test
 python3 -m hindsight.blackbox why meko+pinned+lessons-v2-h-003-e1cd6c --trace docs/results/trace-MEKO.jsonl
 python3 -m hindsight.blackbox report --trace docs/results/trace-MEKO.jsonl --out /tmp/report.html --condition meko+pinned+lessons-v2
-python3 -m hindsight.summarize                                         # needs runs/, see full run below
+python3 -m hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl   # structural check of all 265 recorded runs; reports 2 known runs, add --strict for exit code 1
 ```
-`why` explains one decision from its trace in plain words. `report` writes the audit report (open `/tmp/report.html`; each step has a "Show the retrieved passages" section with the full text). Our own report is already in `docs/results/report.html`.
+`why` explains one decision from its trace in plain words. The example above (h-003, EUR 2,880, about USD 3,110) is a WRONG decision on purpose: the rule says DEPT_HEAD, the run answered MANAGER, and `why` ends with "Audit says: DEPT_HEAD (does NOT match)". `check` is a structural consistency check, not a signature: it catches a missing, duplicated or reordered step, a final answer that differs from the approver step, a wrong correct flag, and a POL rule cited but never retrieved in that run. It reports 2 shipped runs (`train-t-008-644398` and `meko+lessons-v2-h-002-e9f1d2`) that cite POL-01 without retrieving it; the trace has no hash chain, so it cannot prove nobody edited the file. `python3 -m hindsight.summarize` rebuilds docs/RESULTS.md only from a full run (needs `runs/`, see below). `report` writes the audit report (open `/tmp/report.html`; each step has a "Show the retrieved passages" section with the full text). Our own report is already in `docs/results/report.html`.
 
 ## Full run (about 1,000 Gemini calls; more than a day on one free key)
 Needs Python 3.10+ (standard library only), a free Meko account and free Google AI Studio keys.

@@ -45,5 +45,51 @@ class Offline(unittest.TestCase):
         self.assertTrue(all(c.truth_label for c in cases))
 
 
+
+class TraceChecks(unittest.TestCase):
+    def _clean(self):
+        runs = blackbox.load(TRACE)
+        rid = next(k for k, v in runs.items() if v["result"] and not blackbox.check_trace(v))
+        return json.loads(json.dumps(runs[rid]))
+
+    def test_clean_run_passes(self):
+        self.assertEqual(blackbox.check_trace(self._clean()), [])
+
+    def test_missing_step_is_caught(self):
+        run = self._clean()
+        del run["steps"][1]
+        self.assertTrue(any("step numbers" in p for p in blackbox.check_trace(run)))
+
+    def test_reordered_steps_are_caught(self):
+        run = self._clean()
+        run["steps"][0], run["steps"][1] = run["steps"][1], run["steps"][0]
+        self.assertTrue(any("step numbers" in p or "agent order" in p for p in blackbox.check_trace(run)))
+
+    def test_duplicated_step_is_caught(self):
+        run = self._clean()
+        run["steps"].append(run["steps"][2])
+        self.assertTrue(blackbox.check_trace(run))
+
+    def test_altered_final_is_caught(self):
+        run = self._clean()
+        run["result"]["final"] = "REJECT" if run["result"]["final"] != "REJECT" else "CFO"
+        self.assertTrue(any("approver step decided" in p for p in blackbox.check_trace(run)))
+
+    def test_altered_correct_flag_is_caught(self):
+        run = self._clean()
+        run["result"]["correct"] = not run["result"]["correct"]
+        self.assertTrue(any("correct flag" in p for p in blackbox.check_trace(run)))
+
+    def test_uncited_rule_is_caught(self):
+        run = self._clean()
+        run["steps"][1]["output"]["applicable_rules"] = list(run["steps"][1]["output"].get("applicable_rules", [])) + ["POL-99"]
+        self.assertTrue(any("POL-99" in p for p in blackbox.check_trace(run)))
+
+    def test_known_findings_in_shipped_trace(self):
+        """The shipped trace has exactly two runs that cite POL-01 without retrieving it; the check reports them, nothing is hidden."""
+        bad = [k for k, v in blackbox.load(TRACE).items() if (v["result"] or v["steps"]) and blackbox.check_trace(v)]
+        self.assertEqual(len(bad), 2, bad)
+
+
 if __name__ == "__main__":
     unittest.main()

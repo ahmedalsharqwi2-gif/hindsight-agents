@@ -3,6 +3,7 @@
   python -m hindsight.blackbox why  <run_id> --trace runs/trace-MEKO.jsonl
   python -m hindsight.blackbox replay <run_id> --from 1 --without-lessons --trace ...
   python -m hindsight.blackbox report --trace ... --out report.html [--limit 12] [--live-replay]
+  python -m hindsight.blackbox check --trace ...   (offline structural check of every recorded run)
 
 `why` and `report` are OFFLINE: they read only the recorded trace, need no API key, and make no model call.
 `replay` and `report --live-replay` are LIVE: they call the model again from recorded state (a local counterfactual
@@ -12,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 import html
-import json
+import json, re
 import uuid
 
 from .agents import SYSTEM, build_prompt
@@ -63,6 +64,37 @@ def explain(run: dict) -> str:
     lines += ["", f"Final decision: {res['final']}. Audit says: {res['truth']} ({'matches' if res['correct'] else 'does NOT match'}).",
               f"Total tokens for this decision: {res['total_tokens']} across {res['llm_calls']} model calls."]
     return "\n".join(lines)
+
+
+def check_trace(run: dict) -> list[str]:
+    """Structural consistency check of one recorded run. Returns a list of problems (empty = consistent).
+    This is NOT a tamper-proof signature: the trace has no hash chain. It catches a missing, duplicated or
+    reordered step, a final answer that differs from the approver step, a wrong correct flag, and a rule
+    id cited by the policy or approver step that never appears in anything retrieved in the run."""
+    problems = []
+    steps, res = run.get("steps") or [], run.get("result")
+    if not run.get("run"):
+        problems.append("no run record")
+    if not res:
+        problems.append("no result record")
+    if [s.get("step") for s in steps] != [0, 1, 2]:
+        problems.append(f"step numbers are {[s.get('step') for s in steps]}, expected [0, 1, 2]")
+    if [s.get("agent") for s in steps] != ["intake", "policy", "approver"]:
+        problems.append(f"agent order is {[s.get('agent') for s in steps]}, expected intake, policy, approver")
+    if problems or not res:
+        return problems
+    out = steps[2].get("output") or {}
+    if out.get("decision") != res.get("final"):
+        problems.append(f"result says {res.get('final')} but the approver step decided {out.get('decision')}")
+    if bool(res.get("correct")) != (res.get("final") == res.get("truth")):
+        problems.append("the correct flag does not match final == truth")
+    seen = " ".join(json.dumps(c) for s in steps for c in s.get("context", []))
+    cited = {r for r in (steps[1].get("output") or {}).get("applicable_rules", []) if re.fullmatch(r"POL-\d+", str(r))}
+    cited |= set(re.findall(r"POL-\d+", str(out.get("rationale", ""))))
+    for rule in sorted(cited):
+        if rule not in seen:
+            problems.append(f"{rule} is cited but nothing retrieved in this run contains it")
+    return problems
 
 
 def replay(run: dict, llm, from_step: int, without_lessons=False, inject: str | None = None) -> dict:
@@ -144,11 +176,12 @@ def to_html(runs: list[tuple[str, dict, dict | None]], title: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["why", "replay", "report"])
+    ap.add_argument("cmd", choices=["why", "replay", "report", "check"])
     ap.add_argument("run_id", nargs="?")
     ap.add_argument("--trace", required=True)
     ap.add_argument("--from", dest="from_step", type=int, default=0)
     ap.add_argument("--without-lessons", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="check: exit 1 when any run has a problem")
     ap.add_argument("--inject")
     ap.add_argument("--out", default="report.html")
     ap.add_argument("--limit", type=int, default=12)
@@ -156,6 +189,13 @@ def main():
     ap.add_argument("--live-replay", action="store_true", help="also call the model for a without-lessons replay (needs GEMINI_API_KEYS)")
     a = ap.parse_args()
     runs = load(a.trace)
+    if a.cmd == "check":
+        bad = {k: check_trace(v) for k, v in runs.items() if v["result"] or v["steps"]}
+        bad = {k: v for k, v in bad.items() if v}
+        for k, v in bad.items():
+            print(k, "; ".join(v))
+        print(f"checked {len(runs)} runs, {len(bad)} with problems")
+        raise SystemExit(1 if (bad and a.strict) else 0)
     if a.cmd == "why":
         print(explain(runs[a.run_id]))
     elif a.cmd == "replay":
