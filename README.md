@@ -12,7 +12,7 @@ Policy documents and lessons live in **Meko**. This is an experiment on syntheti
 * **C. Token report**: every number is the real `usageMetadata` of the Gemini call, planner calls included.
 
 ## Demo video
-[demo/hindsight-demo.mp4](demo/hindsight-demo.mp4) (about 2 min). The voiceover is a synthetic text-to-speech voice (Microsoft Edge neural voice via the free `edge-tts` package); the script is in `demo/voiceover-script.json`.
+[Watch it with a player](https://ahmedalsharqwi2-gif.github.io/hindsight-agents/docs/demo.html) or open [demo/hindsight-demo.mp4](demo/hindsight-demo.mp4) directly (about 2 min). The voiceover is a synthetic text-to-speech voice (Microsoft Edge neural voice via the free `edge-tts` package); the script is in `demo/voiceover-script.json`.
 
 ## Measured results (30 held-out cases, one seed, `gemini-3.5-flash-lite`, free tier)
 Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw files: `docs/results/`.
