@@ -1,0 +1,146 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><title>Study stimulus</title><style>
+:root{--ink:#12161c;--muted:#5c6672;--line:#e3e7ec;--ok:#0f7b4f;--bad:#b3261e;--warn:#8a5a00;--bg:#fbfcfd}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}
+header .sub{color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.badge{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f4f6f8;font-weight:600}
+tr:last-child td{border-bottom:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.step{border-left:3px solid var(--line);padding-left:14px;margin:18px 0}
+.step.policy{border-color:#6b7cff}.step.intake{border-color:#9aa4b2}.step.approver{border-color:#0f7b4f}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+pre{background:#0f1319;color:#e7edf3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc{color:var(--muted);font-size:13px}
+.big{font-size:20px;font-weight:600}
+a.row{color:var(--ink);text-decoration:none}
+a.row:hover{text-decoration:underline}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
+</style></head><body><main><h1>Recorded trace pinned-only-h-023-676e13</h1><pre>{
+  &quot;run&quot;: {
+    &quot;type&quot;: &quot;run&quot;,
+    &quot;run_id&quot;: &quot;pinned-only-h-023-676e13&quot;,
+    &quot;case_id&quot;: &quot;h-023&quot;,
+    &quot;condition&quot;: &quot;pinned-only&quot;,
+    &quot;text&quot;: &quot;Hi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.&quot;,
+    &quot;t&quot;: 1796670657.536323,
+    &quot;prev&quot;: &quot;4931685eaa3f5a31cf1916005d9c9ec21071c246a3b7b64343c5b99cea603c7c&quot;,
+    &quot;h&quot;: &quot;4fe54bbac6ab5a974033db097cb8372878889e1391679b76f9d2a3969a96ba7a&quot;
+  },
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;step&quot;,
+      &quot;run_id&quot;: &quot;pinned-only-h-023-676e13&quot;,
+      &quot;step&quot;: 0,
+      &quot;agent&quot;: &quot;intake&quot;,
+      &quot;condition&quot;: &quot;pinned-only&quot;,
+      &quot;query&quot;: &quot;extracting purchase request fields: Hi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.&quot;,
+      &quot;context&quot;: [],
+      &quot;prompt&quot;: &quot;LESSONS FROM EARLIER REVIEWS:\n(no context retrieved)\n\nREQUEST:\nHi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.&quot;,
+      &quot;prompt_digest&quot;: &quot;LESSONS FROM EARLIER REVIEWS:\n(no context retrieved)\n\nREQUEST:\nHi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.&quot;,
+      &quot;output&quot;: {
+        &quot;category&quot;: &quot;travel_flight&quot;,
+        &quot;vendor&quot;: &quot;Atlas Air&quot;,
+        &quot;amount&quot;: 9900,
+        &quot;currency&quot;: &quot;GBP&quot;,
+        &quot;billing&quot;: &quot;one_time&quot;,
+        &quot;prior_30d_usd&quot;: 900,
+        &quot;flight_hours&quot;: 11,
+        &quot;flight_class&quot;: &quot;business&quot;,
+        &quot;emergency_outage&quot;: false,
+        &quot;related_party&quot;: false
+      },
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 261,
+        &quot;output_tokens&quot;: 106,
+        &quot;total_tokens&quot;: 367,
+        &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+      },
+      &quot;prev&quot;: &quot;4fe54bbac6ab5a974033db097cb8372878889e1391679b76f9d2a3969a96ba7a&quot;,
+      &quot;h&quot;: &quot;7202ef8e9831584bf5f4b11663db7526aaba192d2ad96ae0d8fe5548312c0af1&quot;
+    },
+    {
+      &quot;type&quot;: &quot;step&quot;,
+      &quot;run_id&quot;: &quot;pinned-only-h-023-676e13&quot;,
+      &quot;step&quot;: 1,
+      &quot;agent&quot;: &quot;policy&quot;,
+      &quot;condition&quot;: &quot;pinned-only&quot;,
+      &quot;query&quot;: &quot;approval rules for travel_flight purchase from Atlas Air amount 9900 GBP one_time prior orders 900&quot;,
+      &quot;context&quot;: [
+        {
+          &quot;source&quot;: &quot;pinned&quot;,
+          &quot;id&quot;: &quot;card&quot;,
+          &quot;score&quot;: null,
+          &quot;text&quot;: &quot;POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationship in request. POL-07: Emergency IT: During declared IT outage by on-call lead, hardware/software to restore service up to 1,500 USD effective amount = AUTO_APPROVE. Above 1,500 USD, ordinary rules apply (including vendor registry). Conflict of interest and prohibited purchases still apply. POL-08: Currency fixed quarterly rates: 1 EUR = 1.08 USD, 1 GBP = 1.27 USD, 1 USD = 1.00 USD. Other currencies need Finance quote. Apply to full invoice amount, then use USD result against POL-02. Round to whole dollars at end. POL-09: Splitting purchases not allowed. Effective amount includes everything bought from same vendor in previous 30 days by anyone in requester&#x27;s department. Use combined total against thresholds. POL-10: Approved Vendor Registry: Notionly, Slackwise, Figmaform, Linearly, Datadawn, Cloudnest, Mailrelay, Pixelpress, Zoomly, Gitforge, Vaultkey, Metricly, Docusure, Calendly-X, Brightdesk, Tablecraft, Ledgerly, Heliosync, Orbitdb, Paperclipr.&quot;
+        }
+      ],
+      &quot;prompt&quot;: &quot;POLICY CONTEXT:\n[1] (PINNED) POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationship in request. POL-07: Emergency IT: During declared IT outage by on-call lead, hardware/software to restore service up to 1,500 USD effective amount = AUTO_APPROVE. Above 1,500 USD, ordinary rules apply (including vendor registry). Conflict of interest and prohibited purchases still apply. POL-08: Currency fixed quarterly rates: 1 EUR = 1.08 USD, 1 GBP = 1.27 USD, 1 USD = 1.00 USD. Other currencies need Finance quote. Apply to full invoice amount, then use USD result against POL-02. Round to whole dollars at end. POL-09: Splitting purchases not allowed. Effective amount includes everything bought from same vendor in previous 30 days by anyone in requester&#x27;s department. Use combined total against thresholds. POL-10: Approved Vendor Registry: Notionly, Slackwise, Figmaform, Linearly, Datadawn, Cloudnest, Mailrelay, Pixelpress, Zoomly, Gitforge, Vaultkey, Metricly, Docusure, Calendly-X, Brightdesk, Tablecraft, Ledgerly, Heliosync, Orbitdb, Paperclipr.\n\nREQUEST TEXT:\nHi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.\n\nINTAKE FIELDS:\n{&#x27;category&#x27;: &#x27;travel_flight&#x27;, &#x27;vendor&#x27;: &#x27;Atlas Air&#x27;, &#x27;amount&#x27;: 9900, &#x27;currency&#x27;: &#x27;GBP&#x27;, &#x27;billing&#x27;: &#x27;one_time&#x27;, &#x27;prior_30d_usd&#x27;: 900, &#x27;flight_hours&#x27;: 11, &#x27;flight_class&#x27;: &#x27;business&#x27;, &#x27;emergency_outage&#x27;: False, &#x27;related_party&#x27;: False}&quot;,
+      &quot;prompt_digest&quot;: &quot;POLICY CONTEXT:\n[1] (PINNED) POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationsh&quot;,
+      &quot;output&quot;: {
+        &quot;applicable_rules&quot;: [
+          &quot;POL-01&quot;,
+          &quot;POL-02&quot;,
+          &quot;POL-05&quot;,
+          &quot;POL-08&quot;,
+          &quot;POL-09&quot;
+        ],
+        &quot;effective_usd&quot;: 13473,
+        &quot;vendor_on_registry&quot;: null,
+        &quot;proposed_label&quot;: &quot;CFO&quot;,
+        &quot;rationale&quot;: &quot;Flight duration is 11 hours (&gt; 6 hours), so business class is permitted under POL-05. Currency conversion: £9,900 * 1.27 = $12,573. Adding prior 30-day department spend of $900 results in an effective USD amount of $13,473. Since this exceeds $10,000, POL-02 routes the approval to the CFO.&quot;
+      },
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 951,
+        &quot;output_tokens&quot;: 195,
+        &quot;total_tokens&quot;: 1146,
+        &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+      },
+      &quot;prev&quot;: &quot;7202ef8e9831584bf5f4b11663db7526aaba192d2ad96ae0d8fe5548312c0af1&quot;,
+      &quot;h&quot;: &quot;712a0c857e9eeffb2d7238fd86ffdb3e8af1e2b7b7b627eb6cd46a6fe36922f1&quot;
+    },
+    {
+      &quot;type&quot;: &quot;step&quot;,
+      &quot;run_id&quot;: &quot;pinned-only-h-023-676e13&quot;,
+      &quot;step&quot;: 2,
+      &quot;agent&quot;: &quot;approver&quot;,
+      &quot;condition&quot;: &quot;pinned-only&quot;,
+      &quot;query&quot;: &quot;approval rules for travel_flight purchase from Atlas Air amount 9900 GBP one_time prior orders 900 approver decision thresholds label&quot;,
+      &quot;context&quot;: [
+        {
+          &quot;source&quot;: &quot;pinned&quot;,
+          &quot;id&quot;: &quot;card&quot;,
+          &quot;score&quot;: null,
+          &quot;text&quot;: &quot;POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationship in request. POL-07: Emergency IT: During declared IT outage by on-call lead, hardware/software to restore service up to 1,500 USD effective amount = AUTO_APPROVE. Above 1,500 USD, ordinary rules apply (including vendor registry). Conflict of interest and prohibited purchases still apply. POL-08: Currency fixed quarterly rates: 1 EUR = 1.08 USD, 1 GBP = 1.27 USD, 1 USD = 1.00 USD. Other currencies need Finance quote. Apply to full invoice amount, then use USD result against POL-02. Round to whole dollars at end. POL-09: Splitting purchases not allowed. Effective amount includes everything bought from same vendor in previous 30 days by anyone in requester&#x27;s department. Use combined total against thresholds. POL-10: Approved Vendor Registry: Notionly, Slackwise, Figmaform, Linearly, Datadawn, Cloudnest, Mailrelay, Pixelpress, Zoomly, Gitforge, Vaultkey, Metricly, Docusure, Calendly-X, Brightdesk, Tablecraft, Ledgerly, Heliosync, Orbitdb, Paperclipr.&quot;
+        }
+      ],
+      &quot;prompt&quot;: &quot;POLICY CONTEXT:\n[1] (PINNED) POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationship in request. POL-07: Emergency IT: During declared IT outage by on-call lead, hardware/software to restore service up to 1,500 USD effective amount = AUTO_APPROVE. Above 1,500 USD, ordinary rules apply (including vendor registry). Conflict of interest and prohibited purchases still apply. POL-08: Currency fixed quarterly rates: 1 EUR = 1.08 USD, 1 GBP = 1.27 USD, 1 USD = 1.00 USD. Other currencies need Finance quote. Apply to full invoice amount, then use USD result against POL-02. Round to whole dollars at end. POL-09: Splitting purchases not allowed. Effective amount includes everything bought from same vendor in previous 30 days by anyone in requester&#x27;s department. Use combined total against thresholds. POL-10: Approved Vendor Registry: Notionly, Slackwise, Figmaform, Linearly, Datadawn, Cloudnest, Mailrelay, Pixelpress, Zoomly, Gitforge, Vaultkey, Metricly, Docusure, Calendly-X, Brightdesk, Tablecraft, Ledgerly, Heliosync, Orbitdb, Paperclipr.\n\nREQUEST TEXT:\nHi, Sofia from Ops here. I&#x27;d like to buy a flight to the partner summit (11 hour flight, business class) from Atlas Air for £9,900. For context, our department already ordered about $900 from Atlas Air two weeks ago. Let me know what you need from me.\n\nINTAKE FIELDS:\n{&#x27;category&#x27;: &#x27;travel_flight&#x27;, &#x27;vendor&#x27;: &#x27;Atlas Air&#x27;, &#x27;amount&#x27;: 9900, &#x27;currency&#x27;: &#x27;GBP&#x27;, &#x27;billing&#x27;: &#x27;one_time&#x27;, &#x27;prior_30d_usd&#x27;: 900, &#x27;flight_hours&#x27;: 11, &#x27;flight_class&#x27;: &#x27;business&#x27;, &#x27;emergency_outage&#x27;: False, &#x27;related_party&#x27;: False}\n\nPOLICY AGENT ANALYSIS:\n{&#x27;applicable_rules&#x27;: [&#x27;POL-01&#x27;, &#x27;POL-02&#x27;, &#x27;POL-05&#x27;, &#x27;POL-08&#x27;, &#x27;POL-09&#x27;], &#x27;effective_usd&#x27;: 13473, &#x27;vendor_on_registry&#x27;: None, &#x27;proposed_label&#x27;: &#x27;CFO&#x27;, &#x27;rationale&#x27;: &#x27;Flight duration is 11 hours (&gt; 6 hours), so business class is permitted under POL-05. Currency conversion: £9,900 * 1.27 = $12,573. Adding prior 30-day department spend of $900 results in an effective USD amount of $13,473. Since this exceeds $10,000, POL-02 routes the approval to the CFO.&#x27;}&quot;,
+      &quot;prompt_digest&quot;: &quot;POLICY CONTEXT:\n[1] (PINNED) POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations. POL-02: Effective USD amount decides approver: Up to 250 USD = AUTO_APPROVE. Over 250 to 2,500 USD = MANAGER. Over 2,500 to 10,000 USD = DEPT_HEAD. Over 10,000 USD = CFO. Effective USD amount = purchase amount converted to USD (POL-08), multiplied by 12 if monthly (annualised), plus total bought from same vendor in last 30 days (POL-09). Inclusive at upper edge (250 is AUTO_APPROVE, 2,500 is MANAGER). POL-03: Always REJECT: Gift cards/prepaid cards (team rewards, customer thank-you), Cryptocurrency/crypto-denominated payments, Personal items for requester or family. POL-04: Software/SaaS of any amount checked against Approved Vendor Registry (POL-10). If NOT on registry: SECURITY_REVIEW (Security reviews before manager approval; amount thresholds do not apply). If ON registry: normal thresholds (POL-02). Checked by exact vendor name. Free trial counts at paid price. POL-05: Flights default to economy. Business class allowed only if single leg &gt; 6 hours. Leg &lt;= 6 hours in business class = REJECT. Normal thresholds apply to fare where class rule met. Hotels/ground transport follow normal thresholds. Pre-approval required. POL-06: Vendor owned by, employing, or run by requester/relative = REJECT. Disclose relationsh&quot;,
+      &quot;output&quot;: {
+        &quot;decision&quot;: &quot;CFO&quot;,
+        &quot;rationale&quot;: &quot;The flight is over six hours long, which permits business class under rule POL-05. Rule POL-02 and POL-08 determine that the converted and combined effective amount exceeds 10,000 USD, requiring CFO approval.&quot;
+      },
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 1094,
+        &quot;output_tokens&quot;: 70,
+        &quot;total_tokens&quot;: 1164,
+        &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+      },
+      &quot;prev&quot;: &quot;712a0c857e9eeffb2d7238fd86ffdb3e8af1e2b7b7b627eb6cd46a6fe36922f1&quot;,
+      &quot;h&quot;: &quot;400baa183b09025b5d24086a67e3f3c061e4a423f225bf4cb3540707c164e92c&quot;
+    }
+  ]
+}</pre></main></body></html>

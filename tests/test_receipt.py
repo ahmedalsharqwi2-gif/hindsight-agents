@@ -131,3 +131,59 @@ class ExportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AmpTests(unittest.TestCase):
+    """The structured store must agree with the trace, and the report must come from SQL."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        from hindsight import amp
+        cls.tmp = tempfile.mkdtemp()
+        cls.db = os.path.join(cls.tmp, "audit.db")
+        cls.rows = amp.rows_from_trace(TRACE, {"chain_ok": True})
+        from tools import amp_load
+        import sys
+        old = sys.argv
+        sys.argv = ["amp_load", "--trace", TRACE, "--sqlite", cls.db]
+        try:
+            amp_load.main()
+        except SystemExit:
+            pass
+        finally:
+            sys.argv = old
+
+    def test_row_counts_match_the_trace(self):
+        import sqlite3
+        con = sqlite3.connect(self.db)
+        try:
+            for table in ("decisions", "steps", "retrievals", "rules_cited"):
+                n = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                self.assertEqual(n, len(self.rows[table]), table)
+        finally:
+            con.close()
+
+    def test_headline_query_matches_the_trace(self):
+        import sqlite3
+        from hindsight import amp
+        con = sqlite3.connect(self.db)
+        try:
+            got = dict(con.execute(amp.QUERIES["headline_by_condition"]).fetchall() and
+                       [(r[0], r[2]) for r in con.execute(amp.QUERIES["headline_by_condition"]).fetchall()])
+            want = {}
+            for d in self.rows["decisions"]:
+                want.setdefault(d["condition"], 0)
+                want[d["condition"]] += 1 if d["matches_audit"] else 0
+            self.assertEqual(got, want)
+        finally:
+            con.close()
+
+    def test_sql_literal_escapes_quotes(self):
+        from hindsight import amp
+        self.assertEqual(amp.sql_literal("it's"), "'it''s'")
+        self.assertEqual(amp.sql_literal(None), "NULL")
+        self.assertEqual(amp.sql_literal(True), "1")
+
+    def test_every_decision_has_a_receipt_hash(self):
+        self.assertTrue(all(len(d["receipt_hash"]) == 64 for d in self.rows["decisions"]))
