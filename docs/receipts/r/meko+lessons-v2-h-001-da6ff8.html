@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Receipt meko+lessons-v2-h-001-da6ff8</title><style>
+:root{--ink:#12161c;--muted:#5c6672;--line:#e3e7ec;--ok:#0f7b4f;--bad:#b3261e;--warn:#8a5a00;--bg:#fbfcfd}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}
+header .sub{color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.badge{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f4f6f8;font-weight:600}
+tr:last-child td{border-bottom:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.step{border-left:3px solid var(--line);padding-left:14px;margin:18px 0}
+.step.policy{border-color:#6b7cff}.step.intake{border-color:#9aa4b2}.step.approver{border-color:#0f7b4f}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+pre{background:#0f1319;color:#e7edf3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc{color:var(--muted);font-size:13px}
+.big{font-size:20px;font-weight:600}
+a.row{color:var(--ink);text-decoration:none}
+a.row:hover{text-decoration:underline}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
+</style></head><body><header><a href='../index.html'>Hindsight Agents</a><span class='sub'>decision receipts, built only from the recorded trace</span></header><main><h1>Receipt meko+lessons-v2-h-001-da6ff8</h1><p class=muted>condition meko+lessons-v2 · case h-001</p><div class='card'><div class=big>CFO</div><div class='kv'><div>request</div><div>Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.</div><div>audit says</div><div>DEPT_HEAD &nbsp; <span class='badge bad'>does not match the audit rule</span></div><div>cost</div><div>2002 tokens over 4 model calls</div><div>trace</div><div><span class='badge ok'>hash chain ok</span> over 1475 lines</div><div>receipt hash</div><div><code>3c6b64ad59ce6eae5382abaeb290a6a6528e1dc636e1d0dbe15ce5c8c9255add</code></div><div>links</div><div><a href='#raw'>raw recorded steps</a> &middot; <a href='/r/meko+lessons-v2-h-001-da6ff8.json'>receipt JSON</a></div></div></div><div class='step intake'><h2>1. intake agent</h2><div class='kv'><div>asked</div><div>extracting purchase request fields: Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.</div><div>category</div><div>hardware</div><div>vendor</div><div>Lenovate</div><div>amount</div><div>8800</div><div>currency</div><div>USD</div><div>billing</div><div>one_time</div><div>prior_30d_usd</div><div>0</div><div>cost</div><div>288 in / 100 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td>memory</td><td><code>3c4bca60-b296-4bd4-a1d1-94b9f803e8c7</code></td><td>0.993</td><td class='exc'>LESSON (intake): When extracting purchase details, carefully verify the billing frequency from the request text instead of defaulting to monthly.</td></tr><tr><td>memory</td><td><code>65dc62a3-ff5b-4851-a4fb-980a4327d663</code></td><td>0.943</td><td class='exc'>LESSON (intake): When extracting purchase details from unstructured text, carefully verify billing cadence terms to ensure accurate classification.</td></tr></tbody></table></div><div class='step policy'><h2>2. policy agent</h2><div class='kv'><div>asked</div><div>approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0</div><div>applicable_rules</div><div>POL-02</div><div>effective_usd</div><div>8800</div><div>proposed_label</div><div>CFO</div><div>cost</div><div>597 in / 93 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td>knowledge_base</td><td><code>3b4cdffd-f496-5683-b8a9-dd614008a23d</code></td><td></td><td class='exc'>Section: Emergency IT Purchases (POL-07) During an active IT outage declared by the IT on-call lead, hardware and software that restore service can be bought without waiting for approval, up to and including 1,500 USD effective amount: AUT…</td></tr><tr><td>knowledge_base</td><td><code>22d127b2-3db0-5e0e-9713-87f345ecd2ad</code></td><td></td><td class='exc'>Section: Software and SaaS (POL-04) Every software or SaaS purchase, of any amount, is checked against the Approved Vendor Registry (POL-10). If the vendor is NOT on the registry, the label is SECURITY_REVIEW: Security must review the vend…</td></tr><tr><td>memory</td><td><code>66c7d64f-67d6-4b29-8376-62e6a26fb592</code></td><td>0.839</td><td class='exc'>LESSON (policy): When determining the approval route for a software purchase, calculate the exact effective annual USD amount to apply the correct monetary threshold rule rather than defaulting to security review for unlisted vendors.</td></tr><tr><td>memory</td><td><code>e8c8c9a7-bd6d-45e4-85de-02be86bbc688</code></td><td>0.734</td><td class='exc'>LESSON (policy): When a requested purchase exceeds the threshold for executive approval, route the request to CFO review rather than prioritizing registry status checks.</td></tr></tbody></table></div><div class='step approver'><h2>3. approver agent</h2><div class='kv'><div>asked</div><div>approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0 approver decision thresholds label</div><div>decision</div><div>CFO</div><div>rationale</div><div>The purchase request is for hardware totaling $8,800 USD, which exceeds standard financial thresholds and requires CFO approval. No emergency outage applies to bypass this standard financial delegation rule.</div><div>cost</div><div>655 in / 56 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td>knowledge_base</td><td><code>3b4cdffd-f496-5683-b8a9-dd614008a23d</code></td><td></td><td class='exc'>Section: Emergency IT Purchases (POL-07) During an active IT outage declared by the IT on-call lead, hardware and software that restore service can be bought without waiting for approval, up to and including 1,500 USD effective amount: AUT…</td></tr><tr><td>knowledge_base</td><td><code>22d127b2-3db0-5e0e-9713-87f345ecd2ad</code></td><td></td><td class='exc'>Section: Software and SaaS (POL-04) Every software or SaaS purchase, of any amount, is checked against the Approved Vendor Registry (POL-10). If the vendor is NOT on the registry, the label is SECURITY_REVIEW: Security must review the vend…</td></tr><tr><td>memory</td><td><code>e91e1685-fe26-4572-a4f2-807d28c24527</code></td><td>0.847</td><td class='exc'>LESSON (approver): When an IT purchase request qualifies as an emergency under the outage policy, auto-approve the request if it meets the monetary threshold, regardless of vendor registry status.</td></tr><tr><td>memory</td><td><code>efacbc46-d704-452a-8833-4b69710e328c</code></td><td>0.839</td><td class='exc'>LESSON (approver): When evaluating purchase requests for non-approved software vendors, always calculate the total effective annual cost in USD first to determine the correct financial approval threshold before routing for security reviews.</td></tr></tbody></table></div><p class=exc>Built only from the recorded trace; no model call. The receipt hash covers this page's facts, and the trace chain covers the file it came from. Neither is a signature: see /integrity.</p><h2 id=raw>Raw recorded steps</h2><pre>[
+  {
+    &quot;step&quot;: 0,
+    &quot;agent&quot;: &quot;intake&quot;,
+    &quot;query&quot;: &quot;extracting purchase request fields: Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 288,
+      &quot;output_tokens&quot;: 100,
+      &quot;total_tokens&quot;: 388,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  },
+  {
+    &quot;step&quot;: 1,
+    &quot;agent&quot;: &quot;policy&quot;,
+    &quot;query&quot;: &quot;approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 597,
+      &quot;output_tokens&quot;: 93,
+      &quot;total_tokens&quot;: 690,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  },
+  {
+    &quot;step&quot;: 2,
+    &quot;agent&quot;: &quot;approver&quot;,
+    &quot;query&quot;: &quot;approval rules for hardware purchase from Lenovate amount 8800 USD one_time prior orders 0 approver decision thresholds label&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 655,
+      &quot;output_tokens&quot;: 56,
+      &quot;total_tokens&quot;: 711,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  }
+]</pre><h2>Result record</h2><pre>{
+  &quot;type&quot;: &quot;result&quot;,
+  &quot;run_id&quot;: &quot;meko+lessons-v2-h-001-da6ff8&quot;,
+  &quot;case_id&quot;: &quot;h-001&quot;,
+  &quot;condition&quot;: &quot;meko+lessons-v2&quot;,
+  &quot;final&quot;: &quot;CFO&quot;,
+  &quot;truth&quot;: &quot;DEPT_HEAD&quot;,
+  &quot;correct&quot;: false,
+  &quot;intake_bad_fields&quot;: [],
+  &quot;policy_label&quot;: &quot;CFO&quot;,
+  &quot;input_tokens&quot;: 1687,
+  &quot;output_tokens&quot;: 315,
+  &quot;total_tokens&quot;: 2002,
+  &quot;llm_calls&quot;: 4,
+  &quot;conversation_id&quot;: &quot;749ea4474d7a4addb22154a9c8b50529&quot;,
+  &quot;tags&quot;: [
+    &quot;k-notation&quot;
+  ],
+  &quot;prev&quot;: &quot;bd07810e225c7efa99aad39ccd4ccd491d8bf7ce05e2db93107b5470c7b9d438&quot;,
+  &quot;h&quot;: &quot;1014042e2cfff8a0abc545e8c1bb2b50202f7d61d9798e9630ce6eee513d8fba&quot;
+}</pre></main></body></html>

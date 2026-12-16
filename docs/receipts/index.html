@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Hindsight Agents — decision receipts</title><style>
+:root{--ink:#12161c;--muted:#5c6672;--line:#e3e7ec;--ok:#0f7b4f;--bad:#b3261e;--warn:#8a5a00;--bg:#fbfcfd}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}
+header .sub{color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.badge{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f4f6f8;font-weight:600}
+tr:last-child td{border-bottom:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.step{border-left:3px solid var(--line);padding-left:14px;margin:18px 0}
+.step.policy{border-color:#6b7cff}.step.intake{border-color:#9aa4b2}.step.approver{border-color:#0f7b4f}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+pre{background:#0f1319;color:#e7edf3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc{color:var(--muted);font-size:13px}
+.big{font-size:20px;font-weight:600}
+a.row{color:var(--ink);text-decoration:none}
+a.row:hover{text-decoration:underline}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
+</style></head><body><header><a href='index.html'>Hindsight Agents</a><span class='sub'>decision receipts, built only from the recorded trace</span></header><main><h1>Hindsight Agents — decision receipts</h1><p class=muted>ContextCon entry, theme Show Your Work</p><div class=card><div class=big>Start here</div><p class=muted>Three decisions from one recorded run of a three-agent purchase-approval system. Each page is built only from the recorded trace: no model call, no key, no server. Read one and you should be able to say what the agents decided, which rule they applied, and whether that was right.</p><div class=kv><div>trace file</div><div><code>docs/results/trace-MEKO.jsonl</code></div><div>hash chain</div><div>verified over 1475 lines</div><div>head</div><div><code>725d56f413e389b2c65bddea80e5d533…</code></div><div>receipts exported</div><div>3</div></div><p class=exc>A receipt proves this decision's evidence is the evidence recorded at the time, unless the whole chain was rebuilt. It does not prove the run happened: there is no signing key and the head sits in the same repository.</p></div><div class=card><div class=big><a class=row href='r/pinned-only-h-001-1e0619.html'>pinned-only-h-001-1e0619</a></div><div class=kv><div>what this one shows</div><div>the agents got this one right: the receipt shows the rule that decided it</div><div>request</div><div>Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.</div><div>decision</div><div>DEPT_HEAD &middot; audit says DEPT_HEAD &middot; matches</div><div>receipt hash</div><div><code>2f807067ca1b591f090b2a26925d109c…</code></div></div></div><div class=card><div class=big><a class=row href='r/pinned-only-h-012-a5055e.html'>pinned-only-h-012-a5055e</a></div><div class=kv><div>what this one shows</div><div>the agents got this one wrong: the receipt shows exactly where the label broke</div><div>request</div><div>Hi, Sofia from Engineering here. I&#x27;d like to buy a monitoring plan from Tablecraft for €49 per month. This is urgent: the production outage declared…</div><div>decision</div><div>AUTO_APPRO_VE &middot; audit says AUTO_APPROVE &middot; does not match</div><div>receipt hash</div><div><code>459995d670c0d5d48c1b9d15084c0151…</code></div></div></div><div class=card><div class=big><a class=row href='r/meko+lessons-v2-h-001-da6ff8.html'>meko+lessons-v2-h-001-da6ff8</a></div><div class=kv><div>what this one shows</div><div>an agent read a lesson an earlier agent wrote after a miss</div><div>request</div><div>Hi, Sofia from Marketing here. I&#x27;d like to buy monitors from Lenovate for $8.8k. Let me know what you need from me.</div><div>decision</div><div>CFO &middot; audit says DEPT_HEAD &middot; does not match</div><div>receipt hash</div><div><code>3c6b64ad59ce6eae5382abaeb290a6a6…</code></div></div></div></main></body></html>

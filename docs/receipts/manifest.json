@@ -1,0 +1,20 @@
+{
+  "chain": {
+    "chain_ok": true,
+    "checked_at": null,
+    "head": "725d56f413e389b2c65bddea80e5d533cbc204556ff2ce5af9400538a351b630",
+    "lines_verified": 1475
+  },
+  "exported": [
+    "pinned-only-h-001-1e0619",
+    "pinned-only-h-012-a5055e",
+    "meko+lessons-v2-h-001-da6ff8"
+  ],
+  "receipts": {
+    "meko+lessons-v2-h-001-da6ff8": "3c6b64ad59ce6eae5382abaeb290a6a6528e1dc636e1d0dbe15ce5c8c9255add",
+    "pinned-only-h-001-1e0619": "2f807067ca1b591f090b2a26925d109ccf8f3b8701a0a81a1909bc50e1af9386",
+    "pinned-only-h-012-a5055e": "459995d670c0d5d48c1b9d15084c0151e3b139128b8d0b5f2fe1e875c898cc4c"
+  },
+  "runs_in_trace": 295,
+  "trace": "docs/results/trace-MEKO.jsonl"
+}

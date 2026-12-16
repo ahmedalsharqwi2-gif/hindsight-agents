@@ -1,0 +1,89 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Receipt pinned-only-h-012-a5055e</title><style>
+:root{--ink:#12161c;--muted:#5c6672;--line:#e3e7ec;--ok:#0f7b4f;--bad:#b3261e;--warn:#8a5a00;--bg:#fbfcfd}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}
+header .sub{color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.badge{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f4f6f8;font-weight:600}
+tr:last-child td{border-bottom:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.step{border-left:3px solid var(--line);padding-left:14px;margin:18px 0}
+.step.policy{border-color:#6b7cff}.step.intake{border-color:#9aa4b2}.step.approver{border-color:#0f7b4f}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+pre{background:#0f1319;color:#e7edf3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc{color:var(--muted);font-size:13px}
+.big{font-size:20px;font-weight:600}
+a.row{color:var(--ink);text-decoration:none}
+a.row:hover{text-decoration:underline}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
+</style></head><body><header><a href='../index.html'>Hindsight Agents</a><span class='sub'>decision receipts, built only from the recorded trace</span></header><main><h1>Receipt pinned-only-h-012-a5055e</h1><p class=muted>condition pinned-only · case h-012</p><div class='card'><div class=big>AUTO_APPRO_VE</div><div class='kv'><div>request</div><div>Hi, Sofia from Engineering here. I&#x27;d like to buy a monitoring plan from Tablecraft for €49 per month. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Need it this week.</div><div>audit says</div><div>AUTO_APPROVE &nbsp; <span class='badge bad'>does not match the audit rule</span></div><div>cost</div><div>2642 tokens over 3 model calls</div><div>trace</div><div><span class='badge ok'>hash chain ok</span> over 1475 lines</div><div>receipt hash</div><div><code>459995d670c0d5d48c1b9d15084c0151e3b139128b8d0b5f2fe1e875c898cc4c</code></div><div>links</div><div><a href='#raw'>raw recorded steps</a> &middot; <a href='/r/pinned-only-h-012-a5055e.json'>receipt JSON</a></div></div></div><div class='step intake'><h2>1. intake agent</h2><div class='kv'><div>asked</div><div>extracting purchase request fields: Hi, Sofia from Engineering here. I&#x27;d like to buy a monitoring plan from Tablecraft for €49 per month. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Need it this week.</div><div>category</div><div>software</div><div>vendor</div><div>Tablecraft</div><div>amount</div><div>49</div><div>currency</div><div>EUR</div><div>billing</div><div>monthly</div><div>prior_30d_usd</div><div>0</div><div>cost</div><div>248 in / 95 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td colspan=4 class=exc>nothing retrieved</td></tr></tbody></table></div><div class='step policy'><h2>2. policy agent</h2><div class='kv'><div>asked</div><div>approval rules for software purchase from Tablecraft amount 49 EUR monthly prior orders 0</div><div>applicable_rules</div><div>POL-01, POL-04, POL-07, POL-08, POL-10</div><div>effective_usd</div><div>635</div><div>proposed_label</div><div>AUTO_APPROVE</div><div>cost</div><div>927 in / 203 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td>pinned</td><td><code>card</code></td><td></td><td class='exc'>POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations.…</td></tr></tbody></table></div><div class='step approver'><h2>3. approver agent</h2><div class='kv'><div>asked</div><div>approval rules for software purchase from Tablecraft amount 49 EUR monthly prior orders 0 approver decision thresholds label</div><div>decision</div><div>AUTO_APPRO_VE</div><div>rationale</div><div>The purchase qualifies for automatic approval because it is emergency IT software from an approved vendor during an active outage with an effective amount under 1,500 USD, following rules POL-04, POL-07, and POL-10. Therefore, the Policy agent&#x27;s analysis is upheld and the request is auto-approved.</div><div>cost</div><div>1078 in / 91 out &middot; gemini-3.5-flash-lite</div></div><table><thead><tr><th>source</th><th>id</th><th>score</th><th>what it read</th></tr></thead><tbody><tr><td>pinned</td><td><code>card</code></td><td></td><td class='exc'>POL-01: Purpose applies to all Northwind purchases by employees, contractors, interns (one-time, subscriptions, travel, services). Outcome: AUTO_APPROVE, MANAGER, DEPT_HEAD, CFO, SECURITY_REVIEW, REJECT. Policy owners: Finance Operations.…</td></tr></tbody></table></div><p class=exc>Built only from the recorded trace; no model call. The receipt hash covers this page's facts, and the trace chain covers the file it came from. Neither is a signature: see /integrity.</p><h2 id=raw>Raw recorded steps</h2><pre>[
+  {
+    &quot;step&quot;: 0,
+    &quot;agent&quot;: &quot;intake&quot;,
+    &quot;query&quot;: &quot;extracting purchase request fields: Hi, Sofia from Engineering here. I&#x27;d like to buy a monitoring plan from Tablecraft for €49 per month. This is urgent: the production outage declared by the IT on-call lead is still active and this restores service. Need it this week.&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 248,
+      &quot;output_tokens&quot;: 95,
+      &quot;total_tokens&quot;: 343,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  },
+  {
+    &quot;step&quot;: 1,
+    &quot;agent&quot;: &quot;policy&quot;,
+    &quot;query&quot;: &quot;approval rules for software purchase from Tablecraft amount 49 EUR monthly prior orders 0&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 927,
+      &quot;output_tokens&quot;: 203,
+      &quot;total_tokens&quot;: 1130,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  },
+  {
+    &quot;step&quot;: 2,
+    &quot;agent&quot;: &quot;approver&quot;,
+    &quot;query&quot;: &quot;approval rules for software purchase from Tablecraft amount 49 EUR monthly prior orders 0 approver decision thresholds label&quot;,
+    &quot;usage&quot;: {
+      &quot;input_tokens&quot;: 1078,
+      &quot;output_tokens&quot;: 91,
+      &quot;total_tokens&quot;: 1169,
+      &quot;model&quot;: &quot;gemini-3.5-flash-lite&quot;
+    }
+  }
+]</pre><h2>Result record</h2><pre>{
+  &quot;type&quot;: &quot;result&quot;,
+  &quot;run_id&quot;: &quot;pinned-only-h-012-a5055e&quot;,
+  &quot;case_id&quot;: &quot;h-012&quot;,
+  &quot;condition&quot;: &quot;pinned-only&quot;,
+  &quot;final&quot;: &quot;AUTO_APPRO_VE&quot;,
+  &quot;truth&quot;: &quot;AUTO_APPROVE&quot;,
+  &quot;correct&quot;: false,
+  &quot;intake_bad_fields&quot;: [],
+  &quot;policy_label&quot;: &quot;AUTO_APPROVE&quot;,
+  &quot;input_tokens&quot;: 2253,
+  &quot;output_tokens&quot;: 389,
+  &quot;total_tokens&quot;: 2642,
+  &quot;llm_calls&quot;: 3,
+  &quot;conversation_id&quot;: &quot;6f07dd7a007545139629ad9f4bf1a94c&quot;,
+  &quot;tags&quot;: [
+    &quot;outage&quot;,
+    &quot;fx&quot;,
+    &quot;monthly&quot;
+  ],
+  &quot;prev&quot;: &quot;57ba79fda4bff8694695e2fda5c65d6b26bdcb9e8fd6a83551430214a9f86b72&quot;,
+  &quot;h&quot;: &quot;7723c96039282d64b3f4c6016b72098a46c6fb6d3b714720a59eae1498be2f3c&quot;
+}</pre></main></body></html>

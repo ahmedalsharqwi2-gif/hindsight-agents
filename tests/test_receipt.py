@@ -92,5 +92,42 @@ class ServeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 404)
 
 
+class ExportTests(unittest.TestCase):
+    """The static judge path: same pages, no server, hashes must match the live ones."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        from tools import export_receipts
+        cls.tmp = tempfile.mkdtemp()
+        cls.out = os.path.join(cls.tmp, "receipts")
+        argv = ["export_receipts", "--trace", TRACE, "--out", cls.out]
+        old = __import__("sys").argv
+        __import__("sys").argv = argv
+        try:
+            export_receipts.main()
+        finally:
+            __import__("sys").argv = old
+
+    def test_index_and_pages_exist(self):
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "index.html")))
+        pages = os.listdir(os.path.join(self.out, "r"))
+        self.assertEqual(len(pages), 3)
+        self.assertTrue(all(p.endswith(".html") for p in pages))
+
+    def test_manifest_hashes_match_recomputed_receipts(self):
+        manifest = json.load(open(os.path.join(self.out, "manifest.json")))
+        self.assertTrue(manifest["chain"]["chain_ok"])
+        runs = blackbox.load(TRACE)
+        for rid, h in manifest["receipts"].items():
+            self.assertEqual(receipt.build(rid, runs[rid], manifest["chain"])["receipt_hash"], h)
+
+    def test_page_carries_hash_and_no_prompt_dumps(self):
+        page = open(os.path.join(self.out, "r", "pinned-only-h-012-a5055e.html")).read()
+        self.assertIn("does not match", page)
+        self.assertIn("Receipt hash", page.replace("receipt hash", "Receipt hash"))
+        self.assertNotIn("prompt_digest", page)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -159,7 +159,8 @@ def index_page(store: Store, condition: str = "", q: str = "") -> bytes:
     return page("Decisions", body, "Every decision the agents made, with its receipt.")
 
 
-def receipt_page(store: Store, run_id: str) -> bytes | None:
+def receipt_body(store: Store, run_id: str, raw_inline: bool = False) -> str | None:
+    """The receipt itself, without the site chrome. Used by the live app and the static export."""
     r = store.receipt(run_id)
     if r is None:
         return None
@@ -204,12 +205,24 @@ def receipt_page(store: Store, run_id: str) -> bytes | None:
         f"<div>cost</div><div>{e(r['cost']['total_tokens'])} tokens over {e(r['cost']['llm_calls'])} model calls</div>"
         f"<div>trace</div><div>{chain}</div>"
         f"<div>receipt hash</div><div><code>{e(r['receipt_hash'])}</code></div>"
-        f"<div>links</div><div><a href='/t/{e(run_id)}'>raw recorded steps</a> &middot; "
-        f"<a href='/r/{e(run_id)}.json'>receipt JSON</a></div></div></div>"
+        f"<div>links</div><div>"
+        + ("<a href='#raw'>raw recorded steps</a> &middot; " if raw_inline else f"<a href='/t/{e(run_id)}'>raw recorded steps</a> &middot; ")
+        + f"<a href='/r/{e(run_id)}.json'>receipt JSON</a></div></div></div>"
         f"{''.join(steps_html)}"
         "<p class=exc>Built only from the recorded trace; no model call. The receipt hash covers this page's "
         "facts, and the trace chain covers the file it came from. Neither is a signature: see /integrity.</p>"
     )
+    if raw_inline:
+        body += f"<h2 id=raw>Raw recorded steps</h2><pre>{e(json.dumps([{k: s.get(k) for k in ('step','agent','query','usage')} for s in (store.runs[run_id].get('steps') or [])], indent=2, ensure_ascii=False))}</pre>"
+        body += f"<h2>Result record</h2><pre>{e(json.dumps(store.runs[run_id].get('result'), indent=2, ensure_ascii=False))}</pre>"
+    return body
+
+
+def receipt_page(store: Store, run_id: str) -> bytes | None:
+    body = receipt_body(store, run_id)
+    if body is None:
+        return None
+    r = store.receipt(run_id)
     return page(f"Receipt {run_id}", body, f"condition {r.get('condition')} · case {r.get('case_id')} · recorded {r.get('recorded_at')}")
 
 
