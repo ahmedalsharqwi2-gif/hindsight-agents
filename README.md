@@ -24,6 +24,12 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 | Pinned rule card + Meko retrieval | 28/30 | about 3,210 |
 | **Pinned rule card only, no Meko retrieval** (ablation) | 28/30 | about 2,550 |
 
+## What the trace can answer
+`python3 -m tools.traceability` reads the recorded trace with no model call and writes
+[docs/results/traceability.md](docs/results/traceability.md): 293 of 295 decisions cite only rules that
+were retrieved for that decision, one decision takes three steps to explain, and the plain-language
+account runs about 1,400 characters. It is a length, not a reading time.
+
 ## What Meko did in this build
 * **Indexed once, then searched instead of re-read.** The 36 documents (16 policy, 20 distractors) were uploaded to the datapack knowledge base once. The full-handbook baseline re-sends that corpus in both the policy and the approver prompt: about 23,500 tokens of context per decision, measured (11,691 and 11,813 input tokens on those two prompts, against 920 and 1,040 with only the rule card).
 * **16 lessons written and promoted** through memory, then retrieved with `knowledgebase_search`.
@@ -42,7 +48,13 @@ Full table with intervals and notes: [docs/RESULTS.md](docs/RESULTS.md). Raw fil
 
 ## How Meko is used
 Used: knowledge base (36 documents, `context_search`, `knowledgebase_search`), memory plus promotion (16 lessons), conversations with per-step messages and token usage (partial, see below), `track_token_usage`.
-The black box reads a local JSONL trace, and the rule card is a local file. Both are in the repo.
+The black box reads a local JSONL trace, and the rule card is also a local file. Both are in the repo.
+
+Two more Meko primitives are wired in and tested offline, and their recorded live runs are **pending**:
+`artifacts` (the rule card stored content-addressed and read back byte for byte) and `checkpoint/resume`
+(a run stopped after one step and finished from its Meko memory). The code is `hindsight/artifacts.py`
+and `hindsight/checkpoint.py`; the live runs are `python3 -m tools.meko_artifact` and
+`python3 -m tools.resume_demo`. Why they are pending is under "The datapack was rebuilt" below.
 
 ## Context separation, and the card inside Meko
 * **The rule card is a Meko knowledge document now**, `pinned-rule-card.md` in the datapack, not only a local file. The text Meko returns for it is byte-identical to the local file (2,434 characters, one chunk).
@@ -65,10 +77,20 @@ chain. What it does not prove: that the run happened. Rebuilding the chain is po
 a signing authority, and the head hash sits in this same repository. A real proof would need a signature with a key
 we cannot mint, or the head published somewhere we do not control. We say that instead of calling the trace tamper proof.
 
+## The datapack was rebuilt
+The Meko datapack this entry was first built on (December 2026) became unreachable on 1 January 2027:
+both stored API keys return 401 and the account they belonged to has no datapacks. The Meko side is
+therefore rebuilt from this repository by `python3 -m tools.rebuild_datapack` — two datapacks, the 36
+documents, the rule card as a knowledge document and as an artifact, the lessons, ten held-out decisions
+on a hash-chained trace, and the separation checks. `docs/results/rebuild.json` holds what it produced,
+including the date it was built; until that file exists, the artifact and resume paths above are code and
+offline tests only, and this README does not claim a live run. The December numbers in `docs/RESULTS.md` are unaffected: they come from
+the recorded trace in this repository, not from the datapack.
+
 ## What we would do with one more month
 * **Retrieval quality, then multi-seed**: the open question is whether better retrieval beats the card, not whether the card beats stuffing.
 * **A real decision log** instead of synthetic requests, to test whether the recorder is useful outside a purchase approval.
-Not used today: artifacts, Postgres-backed features, Meko's trace-and-resume.
+Not used today: Postgres-backed features (the datapack's SQL surface), Meko's portal-side WorkbenchLM.
 
 ### Trace and conversations: what is and is not in Meko
 * The complete record of every condition is the local trace `docs/results/trace-MEKO.jsonl`.

@@ -27,6 +27,11 @@ file. It is not a signature and not proof that a run happened, because anyone ca
 * Synthetic company, handbook, distractors and requests.
 * One free model, one seed, n=30: a one-case gap is within noise.
 * Lessons are model-written after seeing the correct label (oracle feedback).
-* The rule card and the trace reader are local. In our measurement there is no measurable difference at n=30 between the card alone and the card plus Meko retrieval (28/30 vs 28/30, overlapping intervals).
-* Replay is local re-execution, not Meko trace-and-resume.
+* The rule card is stored as a Meko artifact as well as a local file (`hindsight/artifacts.py`), and a
+  second datapack cannot read the same content hash.
+* The trace reader is local. In our measurement there is no measurable difference at n=30 between the card alone and the card plus Meko retrieval (28/30 vs 28/30, overlapping intervals).
+* Replay (`blackbox replay`) is local re-execution, not a Meko resume. A separate resume path exists
+  (`hindsight/checkpoint.py`, `tools/resume_demo.py`): each finished step is a Meko memory, and a resumed
+  run restores the finished steps from it instead of re-deriving them. Its recorded live run is pending
+  until the datapack is rebuilt; see the README.
 * Built with AI assistance; the demo voiceover is synthetic text-to-speech.
