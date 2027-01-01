@@ -70,11 +70,28 @@ def save(state: dict) -> None:
         json.dump(state, fh, indent=2, default=str)
 
 
-def main() -> None:
+def check_key(meko) -> dict:
+    """One read against the live API: does this key work, and which datapacks can it see?"""
+    listing = meko.rest("GET", "/datapacks?limit=100")
+    items = (listing.get("data") or {}).get("items") if isinstance(listing.get("data"), dict) else listing.get("data")
+    return {"datapacks": [{"id": d.get("datapack_id"), "name": d.get("datapack_name") or d.get("name")} for d in (items or [])]}
+
+
+def main(argv=None) -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check-only", action="store_true", help="verify the key and list the datapacks, then stop")
+    args = ap.parse_args(argv)
+
     state = load_state()
     llm = LLM()
     meko = Meko()
     meko.connect()
+
+    if args.check_only:
+        print(json.dumps(check_key(meko), indent=2, default=str))
+        return
 
     if not state.get("datapack_id"):
         state["datapack_id"] = find_or_create(meko, MAIN_NAME, "Hindsight Agents: decision trace, lessons, rule card")

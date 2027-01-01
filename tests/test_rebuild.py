@@ -69,7 +69,7 @@ class Rebuild(unittest.TestCase):
                                                      fetch_text=lambda *a, **k: "card")):
             open(os.path.join(d, "card.txt"), "w").write("POL-02: up to 250 USD = AUTO_APPROVE.")
             os.environ["REBUILD_CASES"] = "1"
-            rb.main()
+            rb.main([])
             out = json.load(open(os.path.join(d, "rebuild.json")))
             state = json.load(open(os.path.join(d, "state.json")))
 
