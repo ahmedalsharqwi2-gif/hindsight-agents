@@ -71,6 +71,15 @@ One edit on project `video-01MB9258CNGP9DVDNXF5244YA6`: add the portal picture a
   and leave the December numbers untouched.
 * `docs/submission.md`: fill the `[PENDING]` lines, then it goes to Ahmed for approval before anything is
   submitted on HackerEarth.
+* Deck `docs/slides/Hindsight-Agents-deck.pptx`: slide 14 ("Done, and next") and the results slides get the
+  rebuilt datapack's numbers and the two new primitives, then the PDF is re-exported.
+
+## 6b. Before the entry is touched on HackerEarth
+
+Sign in to HackerEarth as a7med851 and confirm the entry is still editable and which fields it holds
+(video URL, presentation, demo link, repository URL, documentation). The submission deadline on the
+challenge page is 17 January 2027, 9:30 AM Pacific, which is 19:30 Cairo, not 23:59. Nothing is saved or
+published there without Ahmed's approval of the final text.
 
 ## 7. What still needs Ahmed
 
