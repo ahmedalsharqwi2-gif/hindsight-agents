@@ -20,7 +20,7 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
 
 Accuracy is not where this build wins, so the entry also measures the thing it does claim: that a
 decision can be followed. `python3 -m tools.traceability` computes three figures per condition from
-the recorded trace, with no model calls, and writes [traceability.md](traceability.md):
+the recorded trace, with no model calls, and writes [traceability.md](results/traceability.md):
 
 * **Cited rules all traceable** — every rule the agents cited was in the context retrieved for that
   decision. 293 of 295 decisions pass. The two that do not are the runs `blackbox check` already
@@ -56,4 +56,4 @@ the recorded trace, with no model calls, and writes [traceability.md](traceabili
   lifetime limit of 1,000 `conversation_add_message` calls, so the last 5 pinned-only runs are local only. The `meko-card-fetch` runs are local-only by
   design (no conversation mirroring, knowledge base reads only), and their 30 runs are in the same trace.
   The shipped trace is hash-chained; `python3 -m hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl`
-  verifies it, and [docs/results/trace-chain.txt](docs/results/trace-chain.txt) shows the chain catching edits.
+  verifies it, and [trace-chain.txt](results/trace-chain.txt) shows the chain catching edits.
