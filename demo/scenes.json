@@ -1,0 +1,14 @@
+[
+  {"title": "One decision. Two minutes.", "line": "Hindsight Agents", "say": "An agent approved a purchase. Two minutes from now, you will be able to explain why.", "caption": false},
+  {"title": "The request", "line": "Sofia, Marketing. Monitors from Lenovate. $8,800.", "say": "This is the request. It is synthetic, like everything in this build."},
+  {"tag": "1", "title": "Intake reads it", "line": "Hardware, Lenovate, 8,800 USD, one-time. 288 tokens in, 100 out.", "say": "Step one reads the request. The trace keeps what it looked up, what it understood, and what it cost: 288 tokens in, 100 out.", "caption": false},
+  {"tag": "2", "title": "Policy applies the card", "line": "POL-02: over 2,500 and up to 10,000 USD goes to the department head.", "say": "Step two opens the rule card. Rule POL-02 says anything over twenty-five hundred and up to ten thousand dollars goes to the department head. Eight thousand eight hundred is in that band."},
+  {"tag": "3", "title": "The approver decides", "line": "DEPT_HEAD, with the reason written down.", "say": "Step three decides: department head, and it writes the reason down."},
+  {"title": "Now the part that matters", "line": "The trace ends with: Audit says DEPT_HEAD, matches.", "say": "Here is what an auditor reads. The same file says what the audit expected, and whether the decision matched. On this one, it matches."},
+  {"title": "Every line is chained", "line": "Each line carries the hash of the line before it.", "say": "Every line of the trace carries the hash of the line before it. Change one field, and the check names the line it happened on. The repo ships a broken copy, and the output that catches it."},
+  {"title": "What this does not claim", "line": "Rule card alone: 28 of 30. Card plus Meko: 28 of 30.", "say": "Now the honest part. The rule card alone got twenty-eight of thirty cases right. The card plus Meko retrieval got twenty-eight of thirty, for about six hundred and sixty more tokens a decision. Meko did not make the decisions more accurate."},
+  {"title": "What Meko did buy", "line": "The rules, the lessons and the trace in one datapack.", "say": "What it bought is one place for the rules, the lessons the agents wrote, and the trace of what they did."},
+  {"title": "Traceability, measured", "line": "293 of 295 decisions cite only rules that were retrieved for them.", "say": "And the thing the challenge asks about is measured: two hundred ninety-three of two hundred ninety-five recorded decisions cite only rules that were retrieved for that decision. Three steps to explain one decision."},
+  {"title": "Run it in five minutes", "line": "Public repo, MIT licence, no keys needed.", "say": "The repository is public and MIT licensed. The five minute check needs no keys and no account."},
+  {"title": "Hindsight Agents", "line": "github.com/ahmedalsharqwi2-gif/hindsight-agents", "say": "Hindsight Agents. Show your work.", "caption": false}
+]
