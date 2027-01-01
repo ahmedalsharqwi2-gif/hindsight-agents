@@ -60,9 +60,9 @@ class Tracer:
                         self._prev = GENESIS
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
 
-    def start(self, run_id: str, case: Case, condition: str) -> str | None:
+    def start(self, run_id: str, case: Case, condition: str, mirror: bool | None = None) -> str | None:
         self._w({"type": "run", "run_id": run_id, "case_id": case.id, "condition": condition, "text": case.text, "t": time.time()})
-        if not self.mirror:
+        if not (self.mirror if mirror is None else mirror):
             return None
         r = self.meko.call("conversation_create", agent_id="pipeline", title=f"{case.id} [{condition}]", run_id=run_id,
                            metadata={"case_id": case.id, "condition": condition})
@@ -93,12 +93,35 @@ class Tracer:
             f.write(json.dumps(obj, default=str) + "\n")
 
 
-def run_case(case: Case, llm, ctx, tracer: Tracer, condition: str, feedback_hook=None) -> dict:
-    run_id = f"{condition}-{case.id}-{uuid.uuid4().hex[:6]}"
-    conv = tracer.start(run_id, case, condition)
-    upstream: dict = {}
-    steps, tot_in, tot_out, calls = [], 0, 0, 0
+class StepFailed(RuntimeError):
+    """Raised on purpose by the resume demo, to stop a run after a given step."""
+
+
+def run_case(case: Case, llm, ctx, tracer: Tracer, condition: str, feedback_hook=None,
+             start: dict | None = None, checkpointer=None, fail_at: int | None = None,
+             run_id: str | None = None) -> dict:
+    """Run one decision. `start` resumes from a checkpoint: finished steps are restored, not re-run."""
+    start = start or {}
+    resumed = bool(start)
+    run_id = start.get("run_id") or run_id or f"{condition}-{case.id}-{uuid.uuid4().hex[:6]}"
+    conv = tracer.start(run_id, case, condition, mirror=False if resumed else None)
+    if resumed:
+        conv = start.get("conversation_id") or conv
+    upstream: dict = dict(start.get("upstream") or {})
+    steps: list[dict] = []
+    tot_in = int(start.get("input_tokens") or 0)
+    tot_out = int(start.get("output_tokens") or 0)
+    calls = int(start.get("llm_calls") or 0)
+    restored = 0
+    if resumed:
+        for rec in start.get("steps") or []:
+            tracer.step(run_id, None, dict(rec, restored_from_memory=start.get("memory_id")))
+            steps.append(rec)
+            restored += 1
+    first = int(start.get("step", -1)) + 1
     for n, agent in enumerate(ROLES):
+        if n < first:
+            continue
         q = context_query(agent, case.text, upstream)
         items = ctx.get(q, agent, conv, upstream.get('intake')) if hasattr(ctx, 'pop_usage') else ctx.get(q, agent, conv)
         extra = ctx.pop_usage() if hasattr(ctx, 'pop_usage') else None
@@ -114,6 +137,12 @@ def run_case(case: Case, llm, ctx, tracer: Tracer, condition: str, feedback_hook
         tot_in += usage["input_tokens"]; tot_out += usage["output_tokens"]; calls += 1
         if extra:
             tot_in += extra["input_tokens"]; tot_out += extra["output_tokens"]; calls += extra["calls"]
+        if checkpointer:
+            checkpointer.save(n, {"case_id": case.id, "condition": condition, "upstream": upstream, "steps": steps,
+                                  "conversation_id": conv, "input_tokens": tot_in, "output_tokens": tot_out,
+                                  "llm_calls": calls})
+        if fail_at is not None and n >= fail_at:
+            raise StepFailed(f"stopped after step {n} ({agent}) on purpose, to show the resume")
     final = str(upstream["approver"].get("decision", "")).strip().upper()
     res = {
         "run_id": run_id, "case_id": case.id, "condition": condition, "final": final, "truth": case.truth_label,
@@ -122,6 +151,7 @@ def run_case(case: Case, llm, ctx, tracer: Tracer, condition: str, feedback_hook
         "policy_label": str(upstream["policy"].get("proposed_label", "")).upper(),
         "input_tokens": tot_in, "output_tokens": tot_out, "total_tokens": tot_in + tot_out, "llm_calls": calls,
         "conversation_id": conv, "tags": case.tags,
+        "resumed": resumed, "restored_steps": restored, "checkpoint_memory_id": start.get("memory_id"),
     }
     tracer.end(run_id, res)
     res["_steps"] = steps

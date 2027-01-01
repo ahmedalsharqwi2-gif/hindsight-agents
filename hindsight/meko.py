@@ -22,6 +22,14 @@ class MekoError(RuntimeError):
     pass
 
 
+class MekoHTTPError(MekoError):
+    """A REST call Meko answered with a non-2xx status. `code` is the HTTP status, `body` the raw body."""
+
+    def __init__(self, method: str, path: str, code: int, body: str):
+        self.method, self.path, self.code, self.body = method, path, code, body
+        super().__init__(f"REST {method} {path}: {code} {body[:500]}")
+
+
 class Meko:
     def __init__(self, api_key: str | None = None, datapack_id: str | None = None):
         self.key = api_key or os.environ["MEKO_API_KEY"]
@@ -111,7 +119,7 @@ class Meko:
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
-            raise MekoError(f"REST {method} {path}: {e.code} {e.read()[:500]!r}")
+            raise MekoHTTPError(method, path, e.code, e.read().decode("utf-8", "replace"))
 
     def upload_knowledge(self, filename: str, data: bytes, content_type: str = "text/markdown") -> dict:
         """Ask for an upload URL, POST the bytes to storage, then poll status. See docs: Datapack API."""

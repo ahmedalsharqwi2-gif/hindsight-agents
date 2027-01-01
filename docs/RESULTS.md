@@ -16,6 +16,21 @@ Gemini `usageMetadata` of every call (planner call included). Intervals are Wils
 | Pinned card + Meko + lessons, first attempt (`meko+pinned+lessons`) | 30 | 29 | 96.7% (83-99%) | 3258 | INVALID: no lesson was ever retrieved in this run; do not read it as a lesson effect |
 | Training pass (24 cases, writes the lessons) (`train`) | 24 | 14 | 58.3% (39-76%) | 1643 | not a held-out result |
 
+## What the trace can answer (not an accuracy claim)
+
+Accuracy is not where this build wins, so the entry also measures the thing it does claim: that a
+decision can be followed. `python3 -m tools.traceability` computes three figures per condition from
+the recorded trace, with no model calls, and writes [traceability.md](traceability.md):
+
+* **Cited rules all traceable** — every rule the agents cited was in the context retrieved for that
+  decision. 293 of 295 decisions pass. The two that do not are the runs `blackbox check` already
+  names (POL-01 cited, never retrieved); they stay in the table. The `full-context` row is traceable
+  by construction because the whole handbook is in its prompt, so read it separately.
+* **Median steps to explain one decision** — 3, for every condition: intake, policy, approver.
+* **Median characters to explain one decision** — about 1,400 for the card and retrieval conditions,
+  the plain-language `why` account a judge reads in the two minutes the challenge asks about. It is
+  a length, not a reading time, and not a user study.
+
 ## How to read this
 * **Full handbook baseline.** The intake agent gets no handbook (it only extracts fields). The policy and approver prompts each get the whole
   handbook (16 policy documents plus 20 distractors). The ~24,100 figure is the mean over all three steps of one decision.

@@ -1,0 +1,62 @@
+{
+  "full-context": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1396.0
+  },
+  "meko+lessons": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1386.5
+  },
+  "meko+lessons-v2": {
+    "decisions": 31,
+    "traceable": 30,
+    "median_steps": 3,
+    "median_explain_chars": 2611
+  },
+  "meko+pinned": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1452.0
+  },
+  "meko+pinned+lessons": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1413.0
+  },
+  "meko+pinned+lessons-v2": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 2645.0
+  },
+  "meko-card-fetch": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1433.0
+  },
+  "meko-retrieval": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1397.0
+  },
+  "pinned-only": {
+    "decisions": 30,
+    "traceable": 30,
+    "median_steps": 3.0,
+    "median_explain_chars": 1380.5
+  },
+  "train": {
+    "decisions": 24,
+    "traceable": 23,
+    "median_steps": 3.0,
+    "median_explain_chars": 1332.5
+  }
+}
