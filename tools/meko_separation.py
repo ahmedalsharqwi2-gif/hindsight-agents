@@ -44,16 +44,25 @@ POL-B02. Team B may not buy from vendors outside the approved list without a sec
 """
 
 
+def _items(listing) -> list:
+    """The datapack list has come back as both a bare list and {"items": [...]}; accept either."""
+    d = listing.get("data", listing) if isinstance(listing, dict) else listing
+    if isinstance(d, dict):
+        return d.get("items") or d.get("datapacks") or []
+    return d or []
+
+
 def find_or_create(m: Meko, name: str, description: str = "") -> str:
     """REST listing and creation: the MCP datapack_list tool wants a chat conversation id."""
-    listing = m.rest("GET", "/datapacks")
-    for dp in listing.get("data", []):
-        if dp.get("datapack_name") == name:
+    for dp in _items(m.rest("GET", "/datapacks")):
+        if dp.get("datapack_name") == name or dp.get("name") == name:
             return dp["datapack_id"]
-    m.rest("POST", "/datapacks", {"name": name, "description": description})
-    listing = m.rest("GET", "/datapacks")
-    for dp in listing.get("data", []):
-        if dp.get("datapack_name") == name:
+    try:
+        m.rest("POST", "/datapacks", {"name": name, "description": description})
+    except Exception as e:  # noqa: BLE001 - a 409 means someone already made it; the listing below decides
+        print(f"create {name}: {e}")
+    for dp in _items(m.rest("GET", "/datapacks")):
+        if dp.get("datapack_name") == name or dp.get("name") == name:
             return dp["datapack_id"]
     raise SystemExit(f"could not find or create datapack {name}")
 

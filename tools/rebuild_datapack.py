@@ -47,6 +47,17 @@ MAIN_NAME, SECOND_NAME = "hindsight", "hindsight-team-b"
 CONDITION = "meko+pinned+lessons-v2"
 
 
+def _conversation(meko, title: str) -> str | None:
+    """Meko has answered conversation_create with the id at the top level and under `data`; accept both."""
+    r = meko.call("conversation_create", title=title, agent_id="pipeline")
+    for d in (r, (r or {}).get("data") if isinstance(r, dict) else None):
+        if isinstance(d, dict):
+            for k in ("conversation_id", "id"):
+                if d.get(k):
+                    return d[k]
+    return None
+
+
 def load_state() -> dict:
     if os.path.exists(STATE):
         return json.load(open(STATE))
@@ -96,8 +107,7 @@ def main() -> None:
     # 4. training pass -> lessons
     train = make_cases(6, 11)
     if len(state["lessons"]) < 3:
-        conv = meko.call("conversation_create", title="rebuild training pass", agent_id="pipeline")
-        conv_id = (conv.get("data") or conv).get("conversation_id") or (conv.get("data") or conv).get("id")
+        conv_id = _conversation(meko, "rebuild training pass")
         ctx = MekoContext(meko, lessons=False, llm=llm)
         tracer = Tracer(os.path.join(ROOT, "runs", "trace-rebuild-train.jsonl"), mirror=False)
         for c in train:
@@ -138,8 +148,7 @@ def main() -> None:
         upload(meko, state["team_b_id"], "team-b-procurement-addendum.md", TEAM_B_DOC.encode())
         state["team_b_uploaded"] = True
         save(state)
-    conv = meko.call("conversation_create", title="rebuild separation check", agent_id="pipeline")
-    conv_id = (conv.get("data") or conv).get("conversation_id") or (conv.get("data") or conv).get("id")
+    conv_id = _conversation(meko, "rebuild separation check")
     sep = {}
     for name, dp in ((MAIN_NAME, state["datapack_id"]), (SECOND_NAME, state["team_b_id"])):
         hits = meko.call("knowledgebase_search", query="purchase approval threshold team lead", datapack_id=dp,
