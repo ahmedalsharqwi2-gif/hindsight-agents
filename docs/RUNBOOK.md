@@ -61,8 +61,10 @@ the lease in the same turn it is taken.
 
 ## 5. The final video
 
-One edit on project `video-01MB9258CNGP9DVDNXF5244YA6`: add the portal picture as a `picture` scene with
-`picture_fit: fill`, no title and no line, between the two existing product scenes. Keep it at 120 s.
+Save the portal screenshot as `/downloads/meko-datapack.png`, then make one edit on project
+`video-01MB9258CNGP9DVDNXF5244YA6` with `demo/scenes-v4.json`, which already has that picture scene in
+place (scene 9, `picture_fit: fill`, no title and no line) and the narration for it. Keep it at 120 s.
+If the file is missing, the edit stops at that scene and says so; nothing is rendered with a broken path.
 
 ## 6. Documentation
 

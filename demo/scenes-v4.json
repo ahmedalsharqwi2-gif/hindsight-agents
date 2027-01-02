@@ -1,0 +1,14 @@
+[
+  {"title": "One decision. Two minutes.", "line": "Hindsight Agents", "say": "An agent approved a purchase. In two minutes you can explain why.", "caption": false},
+  {"title": "The request", "line": "Sofia, Marketing. Monitors from Lenovate. $8,800.", "say": "The request is synthetic, like everything here."},
+  {"tag": "1", "title": "Intake reads it", "line": "Hardware, Lenovate, 8,800 USD, one-time. 288 tokens in, 100 out.", "say": "Step one reads it. The trace keeps what it looked up, what it understood, and what it cost.", "caption": false},
+  {"tag": "2", "title": "Policy applies the card", "line": "POL-02: over 2,500 and up to 10,000 USD goes to the department head.", "say": "Step two opens the rule card. Anything over twenty-five hundred and up to ten thousand dollars goes to the department head."},
+  {"tag": "3", "title": "The approver decides", "line": "DEPT_HEAD, with the reason written down.", "say": "Step three decides department head, and writes the reason down."},
+  {"type": "picture", "picture_path": "/downloads/demo-audit-report.png", "picture_fit": "fill", "title": "", "line": "", "say": "This is the product, built only from the recorded trace. It shows a wrong decision first: the steps, what each agent read, and the audit disagreeing.", "caption": false},
+  {"title": "Every line is chained", "line": "Each line carries the hash of the line before it.", "say": "Every line carries the hash of the line before it. Change one field, and the check names the line."},
+  {"title": "What this does not claim", "line": "Rule card alone: 28 of 30. Card plus Meko: 28 of 30.", "say": "Now the honest part. The rule card alone got twenty-eight of thirty. Card plus Meko also got twenty-eight, for six hundred sixty more tokens."},
+  {"type": "picture", "picture_path": "/downloads/meko-datapack.png", "picture_fit": "fill", "title": "", "line": "", "say": "Meko did not make the decisions more accurate. What it holds is the rules, the lessons the agents wrote, the rule card as an artifact, and the trace of every decision.", "caption": false},
+  {"type": "picture", "picture_path": "/downloads/demo-decision-explorer.png", "picture_fit": "fill", "title": "", "line": "", "say": "Every recorded decision opens the same way, and the question the challenge asks is measured: two hundred ninety-three of two hundred ninety-five cite only rules that were retrieved for them.", "caption": false},
+  {"title": "Run it in five minutes", "line": "Public repo, MIT licence, no keys needed.", "say": "The repository is public, MIT licensed, and the check needs no keys."},
+  {"title": "Hindsight Agents", "line": "github.com/ahmedalsharqwi2-gif/hindsight-agents", "say": "Hindsight Agents. Show your work.", "caption": false}
+]
