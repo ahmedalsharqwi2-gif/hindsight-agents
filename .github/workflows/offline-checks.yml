@@ -1,0 +1,22 @@
+name: offline checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Offline tests (no keys, no network)
+        run: python3 -m unittest discover tests -v
+      - name: Traceability figures match the shipped trace
+        run: |
+          python3 -m tools.traceability --out /tmp/traceability.md
+          grep -q "293 of them cite only rules that were retrieved" /tmp/traceability.md
+      - name: The shipped trace still verifies
+        run: python3 -m hindsight.blackbox check --trace docs/results/trace-MEKO.jsonl

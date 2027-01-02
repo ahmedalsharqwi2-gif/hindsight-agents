@@ -11,6 +11,12 @@ Policy documents and lessons live in **Meko**. This is an experiment on syntheti
 * **B. Lesson exchange**: when an agent gets a training case wrong, a lesson is written to Meko memory, promoted to the datapack, and read by agents before acting.
 * **C. Token report**: every number is the real `usageMetadata` of the Gemini call, planner calls included.
 
+## Checks
+
+`python3 -m unittest discover tests` runs 26 offline tests with no keys and no network. The same three
+checks (tests, the traceability figures, and `blackbox check` over the shipped trace) run in CI on every
+push: `.github/workflows/offline-checks.yml`.
+
 ## Demo video
 [Watch it with a player](https://ahmedalsharqwi2-gif.github.io/hindsight-agents/docs/demo.html) or open [demo/hindsight-demo.mp4](demo/hindsight-demo.mp4) directly (about 2 min). The voiceover is a synthetic text-to-speech voice (Microsoft Edge neural voice via the free `edge-tts` package); the script is in `demo/voiceover-script.json`.
 
